@@ -1,0 +1,32 @@
+/* LEADERBOARD */
+.btn.purple{background:var(--purple);box-shadow:0 6px 0 #7139c2}
+.btn.small{font-size:16px;padding:7px 14px}
+.rankline{font-weight:800;color:#7139c2;margin-top:8px;text-align:center}
+.switch{display:flex;gap:8px;align-items:center;font-size:17px;cursor:pointer}
+.switch input{width:22px;height:22px}
+#lbMine:empty{display:none}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:16px 0 6px}
+.pod{position:relative;width:150px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.pod .pav{width:110px;aspect-ratio:2/3;border-radius:16px;overflow:hidden;background:#eef5fb}
+.pod .pav svg{width:100%;height:100%;display:block}
+.pod.p1 .pav{width:132px}
+.pod .medal{font-size:34px;margin-top:-20px}
+.pod .nm{font-size:18px;line-height:1.1;word-break:break-word}
+.pod small{color:#6b7280;font-weight:700}
+.pod .step{width:100%;border-radius:12px 12px 0 0;margin-top:6px;color:#fff;font-weight:800;font-size:26px}
+.pod.p1 .step{height:70px;background:linear-gradient(#ffd166,#f4a100)}
+.pod.p2 .step{height:50px;background:linear-gradient(#dfe3ea,#9aa5b8)}
+.pod.p3 .step{height:36px;background:linear-gradient(#f3b98a,#c9773b)}
+.pod.me .pav{box-shadow:0 0 0 4px var(--purple)}
+.lblist{display:grid;gap:8px;margin-top:10px}
+.lbrow{display:grid;grid-template-columns:40px 44px 1fr auto auto auto;align-items:center;gap:10px;background:#f6f9fc;border-radius:16px;padding:6px 12px}
+.lbrow.me{background:#f3e8ff;box-shadow:0 0 0 2px var(--purple)}
+.lbrow .rk{font-weight:800;font-size:20px;text-align:center;color:#6b7280}
+.lbrow .face{width:44px;height:44px;display:block}
+.lbrow .face svg{width:100%;height:100%}
+.lbrow .nm{font-weight:800;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow small{color:#6b7280;font-weight:700}
+.rm{all:unset;cursor:pointer;color:#b42318;font-weight:800;padding:2px 6px;border-radius:8px;background:#fee4e2;font-size:14px}
+.pod .rm{position:absolute;top:0;right:8px}
+.steps{text-align:left}.steps ol{padding-left:22px;font-size:17px;margin:4px 0}.steps li{margin:3px 0}
+@media (max-width:520px){.pod{width:31%}.pod .pav,.pod.p1 .pav{width:100%}.lbrow{grid-template-columns:30px 36px 1fr auto auto;gap:6px}.lbrow small{display:none}.lbrow .face{width:36px;height:36px}}

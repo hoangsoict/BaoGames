@@ -1,0 +1,16 @@
+/* SHOP */
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.boxcard{border:4px solid var(--bc);border-radius:24px;padding:16px;text-align:center;background:linear-gradient(180deg,#fff,#fffaf0)}
+.boxic{font-size:76px;line-height:1.1;animation:bob 2.6s ease-in-out infinite}
+.odds{font-size:14px;font-weight:700}
+.boxbig{font-size:120px;line-height:1}
+.shake{animation:boxshake .25s infinite}
+@keyframes boxshake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-10deg) scale(1.05)}75%{transform:rotate(10deg) scale(1.08)}}
+.prizes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.prize{width:170px;border:4px solid var(--rc);border-radius:20px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:spin .6s ease;background:#fff}
+@keyframes spin{from{transform:scale(0) rotate(-90deg)}to{transform:scale(1) rotate(0)}}
+.prize .thumb{max-width:130px}
+.thumb.frag{filter:saturate(.5)}
+.tag{border-radius:10px;padding:2px 8px;font-weight:800;font-size:13px}
+.tag.new{background:#dbfbe9;color:#11823b}.tag.dup{background:#eef5fb}.tag.frag{background:#f3e8ff;color:#6d28d9}.tag.done{background:#fff3c4;color:#a15c00}
+.mini{all:unset;cursor:pointer;background:var(--purple);color:#fff;border-radius:10px;padding:2px 10px;font-weight:800;font-size:14px;margin-top:4px}

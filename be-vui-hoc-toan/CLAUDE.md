@@ -1,0 +1,43 @@
+# Bé Vui Học Toán: bản đồ cho Claude
+
+Game toán lớp 1–5 viết bằng HTML/CSS/JS thuần (không framework). Toàn bộ JS chạy chung **một** `<script>` sau khi build, nên mọi tên ở cấp cao nhất là biến toàn cục dùng chung.
+
+## Nguyên tắc tiết kiệm token
+- **Chỉ đọc file liên quan.** Các file đều ngắn (≤ 105 dòng). Dùng bảng dưới để tìm file, đừng đọc cả `src/`.
+- **Không bao giờ đọc hay sửa `dist/`.** Đó là bản build, sinh ra bằng `python build.py`.
+- Muốn biết id/chủ đề/món đồ đang có: chạy `node tools/inventory.js [topics|items|sets|chars|boxes]` thay vì đọc file dữ liệu.
+- Kiểm tra: `python check.py` (thêm `--fast` để bỏ test trình duyệt). Lệnh này chỉ in tóm tắt; khi lỗi mới in chi tiết.
+- Sửa bằng Edit theo từng đoạn nhỏ, không viết lại cả file.
+
+## Ở đâu
+| Muốn làm | Sửa | Ghi chú |
+|---|---|---|
+| Thêm chủ đề câu hỏi | `src/content/questions/gradeN.js` | thêm hàm `gN_xxx: d => {...}` vào `Object.assign(GEN,…)` + 1 dòng `[mã, icon, tên]` trong `GRADES[N].topics`. Công cụ (`Q`, `numCh`, `strCh`, `fmtN`, `frac`, hình SVG) nằm trong `_kit.js`; chỉ đọc 15 dòng đầu file đó là đủ. |
+| Thêm món đồ (mẫu vẽ có sẵn) | `src/content/items.js` | 1 dòng `[id, tên, nhóm, độ hiếm, mẫu, màu, thêm]`; danh sách mẫu có sẵn xem bằng `inventory.js items` |
+| Thêm bộ sưu tập 5 mảnh | `src/content/sets.js` | 5 món `[id, tên, nhóm, mẫu, màu, thêm]` |
+| Nhân vật / phông nền | `content/characters.js`, `content/backgrounds.js` | |
+| Giá hộp, tỉ lệ, điểm thưởng | `content/boxes.js`, `content/economy.js` | |
+| Mẫu vẽ mới (kiểu áo, mũ…) | `src/avatar/<phần>.js` | head.js: tóc, mũ, kính, tai, mặt · clothes.js: áo, quần, váy, giày · accessories.js: cổ, tay, lưng · body.js: nền, đuôi · render.js: thứ tự lớp vẽ |
+| Quy tắc mặc đồ, sổ đồ `IT` | `src/avatar/catalog.js` | |
+| Một màn hình | `src/features/<tên>/` gồm `.js` (logic), `.css`, `.html` (khung) | auth, home, game, wardrobe, shop, leaderboard, collection, install |
+| Gắn nút / khởi động | `src/main.js` | |
+| Lưu dữ liệu, tài khoản | `src/core/store.js` | lưu `claude.use('db')` tại `data/users/<uid>/acc_<key>`, dự phòng `localStorage` |
+| Thống kê, xu, `me`, `show()` | `src/core/state.js` | thêm trường mới cho tài khoản → đặt mặc định trong `ensureStats` |
+| Âm thanh, pháo giấy, toast, modal | `src/core/fx.js` | |
+| Màu, font, layout chung | `src/core/base.css` | |
+
+## Thêm một màn hình / tính năng mới
+1. Tạo `src/features/<ten>/<ten>.js|.css|.html` (html là `<section class="screen" id="<ten>">`).
+2. Thêm `<ten>` vào `FEATURES` trong `build.py` (build cảnh báo nếu quên).
+3. Mở màn hình bằng `show('<ten>')`; gắn nút trong `main.js`.
+4. Nếu file mới khai báo hằng số mà file khác dùng ở cấp cao nhất → đặt nó trước trong danh sách `JS` của `build.py`.
+
+## Quy tắc không được phá
+- **Không đổi tên hay xóa id đã phát hành** (món đồ, bộ, chủ đề, nhân vật): tài khoản của bé đang lưu các id này. Muốn bỏ một món thì ngừng cho ra trong hộp, đừng xóa.
+- Dữ liệu tài khoản cũ có thể thiếu trường mới, nên luôn có giá trị mặc định (kiểu `ensureStats`).
+- Tên do người chơi nhập phải qua `esc()` trước khi đưa vào HTML.
+- Câu hỏi: đáp án phải nằm trong lựa chọn, không trùng, không âm (test sẽ kiểm tra).
+
+## Xuất bản
+Artifact claude.ai `6fe9c196-11c4-40c2-a6ef-6ad00f4ebf3b`: build rồi publish `dist/index.html`.
+Quyền đang khai báo: `db` (`leaderboard` mọi người đọc, mỗi người ghi phần `leaderboard/{self}`, chủ game gỡ được) + `user`. Thêm quyền mới thì khai báo trước, publish sau.

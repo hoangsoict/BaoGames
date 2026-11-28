@@ -1,0 +1,30 @@
+<!-- ĐĂNG NHẬP / ĐĂNG KÝ -->
+<section class="screen" id="auth">
+  <div class="auth">
+    <div class="card">
+      <div class="hero"><div class="mascot">🦉</div><div><h1>Bé Vui Học Toán</h1><p>Toán lớp 1 đến lớp 5. Làm đúng nhận xu 🪙, đổi xu mở hộp quà, sưu tầm quần áo cho nhân vật của bé!</p></div></div>
+      <h3>Các bạn đã có tài khoản</h3>
+      <div class="accs" id="accList"></div>
+      <div class="note" id="storeNote"></div>
+      <button class="btn ghost small" data-install style="margin-top:10px">📱 Cài game lên điện thoại</button>
+      <div class="note">👨‍👩‍👧 <b>Phụ huynh lưu ý:</b> mật khẩu được mã hoá trước khi lưu và chỉ để các bé trong nhà không vào nhầm tài khoản của nhau. Không dùng lại mật khẩu quan trọng. Bố mẹ nhớ giúp bé mật khẩu nhé, vì game không có chức năng lấy lại.</div>
+    </div>
+    <div class="card">
+      <div class="tabs"><button id="tabLogin" class="on">🔑 Đăng nhập</button><button id="tabReg">✨ Tạo tài khoản</button></div>
+      <form id="loginBox" autocomplete="off">
+        <label for="lgName">Tên đăng nhập</label><input class="t" id="lgName" maxlength="16" placeholder="Ví dụ: Bé Na">
+        <label for="lgPw">Mật khẩu</label><div class="inp"><input class="t" id="lgPw" type="password" maxlength="32"><button type="button" class="eye" data-eye="lgPw" aria-label="Hiện mật khẩu">👁️</button></div>
+        <div class="row" style="margin-top:16px"><button class="btn" type="submit">Vào chơi ➜</button></div>
+      </form>
+      <form id="regBox" hidden autocomplete="off">
+        <label for="rgName">Tên của bé (tên đăng nhập)</label><input class="t" id="rgName" maxlength="16" placeholder="Ví dụ: Minh Anh">
+        <label for="rgPw">Mật khẩu (ít nhất 4 kí tự)</label><div class="inp"><input class="t" id="rgPw" type="password" maxlength="32"><button type="button" class="eye" data-eye="rgPw" aria-label="Hiện mật khẩu">👁️</button></div>
+        <label for="rgPw2">Nhập lại mật khẩu</label><input class="t" id="rgPw2" type="password" maxlength="32">
+        <label>Bé đang học lớp mấy?</label><div class="seg" id="regGrades"></div>
+        <label>Chọn bạn đồng hành</label><div class="chars" id="regChars"></div>
+        <div class="row" style="margin-top:16px"><button class="btn" type="submit">Tạo tài khoản 🎉</button></div>
+      </form>
+      <div id="authMsg" role="alert"></div>
+    </div>
+  </div>
+</section>
