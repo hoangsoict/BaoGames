@@ -1,0 +1,16 @@
+/* WARDROBE */
+.ward{display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start}
+.wtabs{display:flex;gap:6px;flex-wrap:wrap}
+.wtabs button{all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;background:#eef5fb;font-weight:800;font-size:16px}
+.wtabs button.on{background:var(--purple);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.tile{all:unset;cursor:pointer;position:relative;background:#fff;border:3px solid var(--rc);border-radius:16px;padding:4px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.tile small{font-size:13px;font-weight:700;line-height:1.15;margin:2px 0}
+.tile.on{background:#fff4d6;box-shadow:0 0 0 3px var(--yellow)}
+.tile .tick{position:absolute;top:4px;right:6px;background:var(--green);color:#fff;border-radius:50%;width:22px;height:22px;font-style:normal;font-size:14px;line-height:22px}
+.tile.locked{cursor:default;opacity:.55;border-style:dashed;background:#f6f7fb}
+.tile.locked .q{font-size:40px;height:110px;display:flex;align-items:center;justify-content:center}
+.thumb{width:100%;border-radius:12px;overflow:hidden;background:#f3f9ff}
+.thumb.full{aspect-ratio:2/3}
+.thumb.face{aspect-ratio:1}
+.thumb svg{width:100%;height:100%;display:block}

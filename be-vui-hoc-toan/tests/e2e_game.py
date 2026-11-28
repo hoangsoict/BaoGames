@@ -6,7 +6,7 @@ Chạy: python tests/e2e_game.py   (sau khi đã chạy python build.py)
 import os, pathlib
 from playwright.sync_api import sync_playwright
 HERE = pathlib.Path(__file__).resolve().parent
-PAGE = (HERE.parent / 'index.html').as_uri()
+PAGE = (HERE.parent / 'dist' / 'index.html').as_uri()
 SHOTS = HERE / 'shots'; SHOTS.mkdir(exist_ok=True)
 CHROME = os.environ.get('CHROME_PATH')  # để trống: dùng Chromium của Playwright
 def launch(p): return p.chromium.launch(executable_path=CHROME) if CHROME else p.chromium.launch()

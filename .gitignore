@@ -5,3 +5,4 @@ tests/shots/
 **/tests/shots/
 .DS_Store
 Thumbs.db
+dist/

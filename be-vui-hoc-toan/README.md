@@ -9,39 +9,29 @@ Dữ liệu lưu trong kho dữ liệu của trang trên claude.ai (`claude.use(
 
 ## Cấu trúc
 ```
-src/questions.js   Ngân hàng câu hỏi: GEN (hàm sinh đề) và GRADES (chủ đề theo lớp)
-src/avatar.js      CHARS, ITEM_DEFS, SETS, BOXES; hàm vẽ avatarSVG(); logic mở hộp quà
-src/app.js         Lưu trữ (Store), tài khoản, màn hình, trò chơi, tủ đồ, bảng xếp hạng (LB)
-src/shell.html     Khung HTML + CSS; /*__JS__*/ là chỗ chèn code
-build.py           Gộp src/ thành index.html
-index.html         Bản build để xuất bản (đừng sửa tay)
-tests/             Test câu hỏi, test trình duyệt, kho dữ liệu giả
+src/
+  core/         Tiện ích, lưu trữ (store), trạng thái & xu, hiệu ứng, CSS chung
+  content/      DỮ LIỆU: câu hỏi theo lớp, nhân vật, vật phẩm, bộ sưu tập, hộp quà, điểm thưởng
+  avatar/       Vẽ nhân vật SVG theo từng phần + sổ vật phẩm
+  features/     Mỗi màn hình một thư mục (js + css + html): auth, home, game, wardrobe, shop, leaderboard, collection, install
+  main.js       Gắn nút, khởi động
+  shell.html    Khung trang
+build.py        Gộp src/ thành dist/index.html (thứ tự file khai báo ở đầu file)
+check.py        Build + chạy mọi test, in tóm tắt
+tools/inventory.js  Liệt kê nhanh chủ đề, đồ, bộ, hộp đang có
+tests/          Test câu hỏi, test trình duyệt, kho dữ liệu giả
+CLAUDE.md       Bản đồ dự án cho Claude
 ```
 
 ## Làm việc
 ```bash
-python build.py                     # build index.html
-node tests/test_questions.js        # kiểm tra mọi chủ đề câu hỏi
-python tests/e2e_game.py            # test trình duyệt (cần playwright)
-python tests/e2e_leaderboard.py     # test bảng xếp hạng với dữ liệu giả
+python build.py            # tạo dist/index.html (mở trực tiếp bằng trình duyệt để chơi thử)
+python check.py            # build + mọi test (--fast: bỏ test trình duyệt)
+node tools/inventory.js    # xem nội dung đang có
 ```
-Mở `index.html` trực tiếp bằng trình duyệt để chơi thử (khi đó dữ liệu chỉ lưu trong trình duyệt).
+`dist/` không đưa vào git; build lại khi cần.
 
-**Xuất bản:** nhờ Claude publish `index.html` lên artifact `6fe9c196-11c4-40c2-a6ef-6ad00f4ebf3b`.
-Quyền dữ liệu đang khai báo: `db` với `leaderboard` (mọi người đọc, mỗi người ghi phần của mình, chủ game gỡ được) và `user`.
+**Xuất bản:** nhờ Claude build và publish `dist/index.html` lên artifact `6fe9c196-11c4-40c2-a6ef-6ad00f4ebf3b`.
 
 ## Thêm nội dung
-| Muốn thêm | Sửa ở đâu |
-|---|---|
-| Chủ đề câu hỏi | thêm hàm vào `GEN` + 1 dòng trong `GRADES[lớp].topics` (`src/questions.js`) |
-| Món đồ theo mẫu có sẵn | 1 dòng trong `ITEM_DEFS`: `[id, tên, nhóm, độ hiếm, mẫu, màu, thêm]` |
-| Bộ sưu tập 5 mảnh | 1 mục trong `SETS` |
-| Hộp quà / giá / tỉ lệ | `BOXES` |
-| Kiểu đồ mới | hàm `drawTop/drawHat/...` trong `src/avatar.js` |
-
-Độ hiếm: `s` khởi đầu (có sẵn), `c` thường, `r` hiếm, `e` sử thi, `l` huyền thoại.
-
-## ⚠️ Lưu ý dữ liệu người chơi
-- **Không đổi hoặc xoá `id`** của món đồ, nhân vật, bộ sưu tập đã phát hành: bé đang sở hữu sẽ mất đồ.
-- Thêm thuộc tính mới cho tài khoản thì gán giá trị mặc định cho tài khoản cũ (xem `ensureStats()` trong `src/app.js`).
-- Không lưu thông tin nhạy cảm của trẻ; tên trên bảng xếp hạng nên là biệt danh.
+Xem bảng "Ở đâu" trong `CLAUDE.md`.

@@ -1,0 +1,28 @@
+/* Gắn sự kiện cho các nút chung và khởi động game. Thêm nút mới cho màn hình nào thì gắn ở đây. */
+/* ---------- Gắn sự kiện ---------- */
+$('tabLogin').onclick = () => authTab('login');
+$('tabReg').onclick = () => authTab('reg');
+$('loginBox').onsubmit = doLogin;
+$('regBox').onsubmit = doRegister;
+document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = $(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; });
+$('soundBtn').onclick = () => { soundOn = !soundOn; try { localStorage.setItem('bvht_sound', soundOn ? '1' : '0'); } catch (e) { } renderHeader(); };
+$('logoutBtn').onclick = logout;
+$('homeBtn').onclick = () => { renderHome(); show('home'); };
+$('btnWard').onclick = openWardrobe; $('btnLB').onclick = openLB;
+document.querySelectorAll('[data-install]').forEach(b => b.onclick = showInstall); $('btnShop').onclick = openShop; $('btnCol').onclick = openCollection;
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { renderHome(); show('home'); });
+$('gameBack').onclick = () => { renderHome(); show('home'); };
+$('coinPill').onclick = () => me && openShop();
+document.addEventListener('keydown', e => {
+  if (!$('game').classList.contains('active') || $('overlay').classList.contains('show')) return;
+  const n = +e.key, btns = [...$('choices').children];
+  if (n >= 1 && n <= btns.length && !btns[n - 1].disabled) btns[n - 1].click();
+});
+
+(async () => {
+  renderAuth(); authTab(Store.list().length ? 'login' : 'reg'); show('auth');
+  await Store.init();
+  let cur = null; try { cur = sessionStorage.getItem('bvht_cur'); } catch (e) { }
+  if (!me && cur && Store.cache[cur]) login(Store.cache[cur]);
+  else if (!me) renderAuth();
+})();
