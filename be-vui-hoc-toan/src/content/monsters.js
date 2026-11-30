@@ -9,6 +9,12 @@ const MON_TIERS = [
   { n: 'Trùm', name: 'Rồng', sp: 'dragon', hp: 126, atk: 38, def: 6, coin: 100, d: 3, boss: true },
 ];
 const MON_HP_SCALE = .25, MON_ATK_SCALE = .15;
+/* Quái mạnh lên theo sức mạnh của bé (đồ, cấp, thú): máu quái × (⚔️ bé / 10)^0.85, công quái × (❤️ bé / 115)^0.75.
+   Mũ < 1 nên đồ xịn vẫn giúp thắng nhanh hơn và chịu được nhiều câu sai hơn, nhưng không bao giờ 1–2 câu là xong.
+   Mô phỏng lớp 2 (câu đúng cần để thắng Dễ/Vừa/Khó/Trùm): mới chơi ⚔️10 ≈ 7/10/14/22 · ⚔️40 ≈ 5/7/10/12 · ⚔️90 ≈ 4/5/7/9. */
+const MON_REF = { atk: 10, hp: 115 }, MON_POW_HP = .85, MON_POW_ATK = .75;
+// Một lần dùng chiêu gây tối đa 40% máu quái thường, 25% máu trùm (không còn 1 chiêu là chết)
+const SKILL_CAP = .4, SKILL_CAP_BOSS = .25;
 const BOSS_HEAVY_EVERY = 3, BOSS_HEAVY_MUL = 1.5; // cứ 3 đòn của trùm thì có 1 đòn mạnh ×1.5
 const MP_PER_CORRECT = 20, MP_MAX = 100;
 // Bị quái đánh trúng: +10 💧. Mỗi lần máu tụt xuống dưới 30%: thêm +50 💧 (hồi lại trên 30% thì lần sau tụt xuống được thưởng tiếp)

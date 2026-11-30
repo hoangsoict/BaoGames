@@ -1,7 +1,9 @@
 /* Luật trận đánh quái (không đụng tới giao diện, test được).
    Câu đúng: bé đánh quái. Câu sai: quái đánh bé. Mỗi hàm trả về danh sách sự kiện để màn hình diễn hoạt. */
-function monStats(tier, grade) {
-  const t = MON_TIERS[tier], kh = 1 + MON_HP_SCALE * (grade - 1), ka = 1 + MON_ATK_SCALE * (grade - 1);
+// st: chỉ số của bé (calcStats) để quái mạnh lên theo; bỏ trống = bé mới chơi
+function monStats(tier, grade, st) {
+  const t = MON_TIERS[tier], pw = (v, ref, e) => Math.pow(Math.max(1, (v || ref) / ref), e);
+  const kh = (1 + MON_HP_SCALE * (grade - 1)) * pw(st && st.atk, MON_REF.atk, MON_POW_HP), ka = (1 + MON_ATK_SCALE * (grade - 1)) * pw(st && st.hp, MON_REF.hp, MON_POW_ATK);
   return { hp: Math.round(t.hp * kh), maxHp: Math.round(t.hp * kh), atk: Math.round(t.atk * ka), def: t.def, boss: !!t.boss };
 }
 function newBattle(st, mon, skill, rng = Math.random) {
@@ -13,6 +15,7 @@ function newBattle(st, mon, skill, rng = Math.random) {
 const dmgOf = (B, mult) => Math.max(1, Math.round(B.atkNow() * mult - B.mon.def / 2));
 function battleAtk(B) { return B.st.atk * (B.has('rage') && B.hp < B.maxHp * .3 ? 2 : 1); }
 function hurtMon(B, ev, dmg, kind, crit) {
+  if (kind === 'skill') { dmg = Math.min(dmg, B.capLeft); if (dmg <= 0) return; B.capLeft -= dmg; } // đã chạm giới hạn chiêu
   B.mon.hp = Math.max(0, B.mon.hp - dmg); ev.push({ t: 'hit', dmg, kind, crit });
   if (B.mon.hp <= 0 && !B.over) { B.over = 'win'; ev.push({ t: 'win' }); }
 }
@@ -65,6 +68,7 @@ function battleWrong(B) {
 function battleSkill(B) {
   const s = B.skill, ev = []; if (!s || B.mp < s.mp || B.over) return ev;
   B.mp -= s.mp; B.atkNow = () => battleAtk(B); ev.push({ t: 'skill', name: s.name });
+  B.capLeft = Math.ceil(B.mon.maxHp * (B.mon.boss ? SKILL_CAP_BOSS : SKILL_CAP));
   const critM = B.has('meteor') ? 3 : 2;
   ({
     bark: () => hurtMon(B, ev, dmgOf(B, 1.5), 'skill'),
@@ -73,13 +77,13 @@ function battleSkill(B) {
     tongue: () => { B.monSkip++; ev.push({ t: 'stun' }); },
     stash: () => { B.coinBonus += 30; ev.push({ t: 'coins', n: 30 }); },
     bubble: () => { B.shield++; ev.push({ t: 'shield' }); },
-    firetail: () => { hurtMon(B, ev, dmgOf(B, 2.5), 'skill'); B.burn = 3; },
+    firetail: () => { hurtMon(B, ev, dmgOf(B, 2), 'skill'); B.burn = 3; },
     cloudhop: () => { B.dodgeN += 2; heal(B, ev, B.maxHp * .15); ev.push({ t: 'shield', kind: 'dodge' }); },
     owleye: () => ev.push({ t: 'hint' }),
-    howl: () => hurtMon(B, ev, dmgOf(B, 3 * critM), 'skill', true),
+    howl: () => hurtMon(B, ev, dmgOf(B, 2.5 * critM), 'skill', true),
     rainbow: () => { heal(B, ev, B.maxHp * .4); B.shield++; ev.push({ t: 'shield' }); },
     jadeshell: () => { B.reduce = 3; ev.push({ t: 'shield', kind: 'reduce' }); },
-    dragonbreath: () => hurtMon(B, ev, dmgOf(B, 5), 'skill'),
+    dragonbreath: () => hurtMon(B, ev, dmgOf(B, 7), 'skill'),
     rebirthfire: () => { const before = B.mon.hp; hurtMon(B, ev, dmgOf(B, 3), 'skill'); heal(B, ev, before - B.mon.hp); },
     miracle: () => { heal(B, ev, B.maxHp); B.coinMul *= 2; ev.push({ t: 'coins', n: 0 }); },
   }[s.id] || (() => { }))();

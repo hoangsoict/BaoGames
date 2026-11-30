@@ -8,7 +8,7 @@ const newbie = { hp: 115, atk: 10, def: 3, crit: 5, dodge: 0, luck: 0, fx: [] };
 const strong = { hp: 560, atk: 90, def: 25, crit: 35, dodge: 12, luck: 30, fx: ['freeze', 'blizzard', 'revive'] };
 const run = (st, grade, tier, correctRate, skill, seed = 1) => {
   let s = seed; const rng = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  const B = newBattle(st, monStats(tier, grade), skill, rng); let n = 0;
+  const B = newBattle(st, monStats(tier, grade, st), skill, rng); let n = 0;
   while (!B.over && n < 500) { n++; if (rng() < correctRate) battleCorrect(B, true); else battleWrong(B); if (skill && B.mp >= skill.mp) battleSkill(B); }
   return { B, n };
 };
@@ -28,6 +28,20 @@ PETS.forEach(p => {
   ok(!/NaN|undefined/.test(JSON.stringify([B.hp, B.mon.hp, B.mp, ev])), 'chiêu lỗi số: ' + p.skill.id);
   ok(B.mpMax >= p.skill.mp, 'không đủ 💧 tối đa cho chiêu ' + p.skill.id);
 });
+// Chiêu đánh: thú càng hiếm thì sát thương trên mỗi 💧 càng cao (không tính bộ đồ)
+{ const per = id => { const p = PETS.find(x => x.skill.id === id), B = newBattle(Object.assign({}, newbie, { atk: 100 }), { hp: 1e9, maxHp: 1e9, atk: 1, def: 0 }, p.skill); B.mp = B.mpMax; battleSkill(B);
+    const dot = id === 'firetail' ? 3 * 50 : 0; return (1e9 - B.mon.hp + dot) / p.skill.mp; };
+  const s = Math.max(per('bark'), per('scratch')), r = per('firetail'), e = per('howl'), l = per('dragonbreath');
+  ok(s < r && r < e && e < l, 'sát thương/💧 phải tăng theo độ hiếm: ' + [s, r, e, l].map(x => x.toFixed(2)).join(' < ')); }
+// Quái mạnh lên theo bé: người mạnh vẫn cần nhiều câu đúng (không 1–2 câu là xong)
+for (let g = 1; g <= 5; g++) { const strongNoCrit = Object.assign({}, strong, { crit: 0, fx: [] });
+  const d = run(strongNoCrit, g, 0, 1).n, b = run(strongNoCrit, g, 3, 1).n;
+  ok(d >= 4 && b >= 9, 'người mạnh hạ quái quá nhanh: lớp ' + g + ' Dễ ' + d + ' câu, Trùm ' + b + ' câu'); }
+// Chiêu không vượt giới hạn % máu quái (thường 40%, trùm 25%)
+for (const t of [0, 3]) for (const id of ['dragonbreath', 'howl', 'scratch', 'rebirthfire']) {
+  const p = PETS.find(x => x.skill.id === id), m = monStats(t, 2, strong), B = newBattle(Object.assign({}, strong, { atk: 999 }), m, p.skill); B.mp = B.mpMax; battleSkill(B);
+  const lost = m.maxHp - B.mon.hp, cap = Math.ceil(m.maxHp * (t === 3 ? SKILL_CAP_BOSS : SKILL_CAP));
+  ok(lost <= cap && lost > 0, 'chiêu ' + id + ' vượt giới hạn: ' + lost + '/' + cap); }
 // Năng lượng khi bị đánh: +10 mỗi đòn trúng, +50 thêm khi máu tụt dưới 30% (mỗi lần tụt xuống)
 { const B = newBattle(newbie, monStats(3, 1), PETS[0].skill, () => .99); battleWrong(B);
   ok(B.mp === MP_ON_HURT, '+10 💧 khi bị đánh: ' + B.mp);

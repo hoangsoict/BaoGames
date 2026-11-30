@@ -15,9 +15,9 @@ function renderAdventure() {
   $('advTopics').querySelectorAll('.mode').forEach(b => b.onclick = () => { sClick(); pickMonster(b.dataset.k); });
 }
 function pickMonster(k) {
-  const g = me.playGrade, w = me.adv[k] || 0, c = monColor(g, k);
+  const g = me.playGrade, w = me.adv[k] || 0, c = monColor(g, k), st = calcStats(me);
   modal(`<h2>${topicOf(g, k)[1]} ${esc(topicOf(g, k)[2])}</h2><p>Thắng quái trước để mở quái sau. Hạ Trùm có thể được 🥚 trứng!</p><div class="monlist">${MON_TIERS.map((t, i) => {
-    const m = monStats(i, g), open = i <= w;
+    const m = monStats(i, g, st), open = i <= w;
     return `<div class="moncard ${t.boss ? 'boss' : ''} ${open ? '' : 'lock'}">${monsterSVG(t.sp, c)}<b>${esc(monName(k, i, g))}</b><small>${t.n} · ❤️${m.hp} ⚔️${m.atk}</small>
       ${open ? `<button class="btn ${t.boss ? 'gold' : ''}" data-tier="${i}">${i < w ? '🔁 Đánh lại' : '⚔️ Đánh!'}</button>` : '<small>🔒</small>'}</div>`;
   }).join('')}</div><div class="row center"><button class="btn ghost" id="mClose">Đóng</button></div>`);
@@ -26,7 +26,8 @@ function pickMonster(k) {
 }
 function startBattle(k, tier) {
   const g = me.playGrade, pet = me.pets.active && PET_BY_ID[me.pets.active];
-  bt = { k, tier, g, earned: 0, B: newBattle(calcStats(me), monStats(tier, g), pet && pet.skill) };
+  const st = calcStats(me);
+  bt = { k, tier, g, earned: 0, B: newBattle(st, monStats(tier, g, st), pet && pet.skill) };
   $('battle').classList.add('fighting'); show('battle'); fitBattle();
   $('bTitle').textContent = `${MON_TIERS[tier].boss ? '👑 ' : ''}${MON_TIERS[tier].n}`;
   $('bAvatar').innerHTML = avatarSVG(Object.assign({}, me.outfit, { bg: undefined }));
