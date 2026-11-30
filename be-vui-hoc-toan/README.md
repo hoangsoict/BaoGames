@@ -1,11 +1,11 @@
 # 🦉 Bé Vui Học Toán
 
 Game học toán cho học sinh **lớp 1–5** (chương trình GDPT 2018), có tài khoản, avatar thay đồ, hộp quà, bộ sưu tập và bảng xếp hạng.
-Chạy như một trang web trên claude.ai: https://claude.ai/artifact/EpXpqTMA9JQM9tzBRVXUXt
+Chạy như một trang web trên claude.ai: https://claude.ai/artifact/EpXpqTMA9JQM9tzBRVXUXt, hoặc trên Vercel với dữ liệu ở Supabase (xem dưới).
 
 ## Công nghệ
 HTML + CSS + JavaScript thuần, không framework. Nhân vật và quần áo vẽ bằng SVG từ code, âm thanh tạo bằng Web Audio.
-Dữ liệu lưu trong kho dữ liệu của trang trên claude.ai (`claude.use("db")`), có bản dự phòng trong `localStorage`.
+Dữ liệu lưu trong kho dữ liệu của trang trên claude.ai (`claude.use("db")`), hoặc trong Supabase qua các API ở `api/` khi chạy trên Vercel; luôn có bản dự phòng trong `localStorage`.
 
 ## Cấu trúc
 ```
@@ -35,3 +35,21 @@ node tools/inventory.js    # xem nội dung đang có
 
 ## Thêm nội dung
 Xem bảng "Ở đâu" trong `CLAUDE.md`.
+
+## Deploy lên Vercel + Supabase
+Cấu trúc giống repo `nhakhoathanhbinh`: trang tĩnh + API serverless, khóa Supabase chỉ nằm trên server.
+```
+api/            Hàm Vercel: ping, register, login, account (lưu), leaderboard, admin (gỡ tên)
+supabase/schema.sql   Tạo bảng bvht_accounts (chạy 1 lần)
+vercel.json     Build: python3 build.py → dist/
+.env.example    Các biến môi trường cần đặt
+```
+1. **Supabase:** tạo project → SQL Editor → dán và chạy `supabase/schema.sql`.
+   Lấy `Project URL` và **Secret key** (Project Settings → API Keys).
+2. **Đẩy code lên GitHub** (`git push`).
+3. **Vercel:** Add New → Project → import repo `BaoGames` → **Root Directory: `be-vui-hoc-toan`**, Framework Preset: Other (build/output đã khai báo trong `vercel.json`).
+4. **Environment Variables:** `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ADMIN_PIN` (tuỳ chọn `SESSION_SECRET`) → Deploy.
+5. Mở `https://<tên>.vercel.app/api/ping` phải thấy `{"ok":true}`.
+
+Chủ game gỡ tên khỏi bảng xếp hạng: mở game với đuôi `#admin`, nhập `ADMIN_PIN`, bấm ✖ cạnh tên.
+Tài khoản trên artifact claude.ai không tự chuyển sang bản Vercel (hai nơi lưu khác nhau); các bé tạo tài khoản mới trên bản Vercel.

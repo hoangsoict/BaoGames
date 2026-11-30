@@ -22,6 +22,7 @@ Game toán lớp 1–5 viết bằng HTML/CSS/JS thuần (không framework). To�
 | Một màn hình | `src/features/<tên>/` gồm `.js` (logic), `.css`, `.html` (khung) | auth, home, game, wardrobe, shop, leaderboard, collection, install |
 | Gắn nút / khởi động | `src/main.js` | |
 | Lưu dữ liệu, tài khoản | `src/core/store.js` | lưu `claude.use('db')` tại `data/users/<uid>/acc_<key>`, dự phòng `localStorage` |
+| Bản Vercel: gọi API | `src/core/cloud.js` (trình duyệt), `api/*.js` (server), `supabase/schema.sql` | chỉ dùng khi không có `window.claude`; `Store.mode === 'server'` |
 | Thống kê, xu, `me`, `show()` | `src/core/state.js` | thêm trường mới cho tài khoản → đặt mặc định trong `ensureStats` |
 | Âm thanh, pháo giấy, toast, modal | `src/core/fx.js` | |
 | Màu, font, layout chung | `src/core/base.css` | |
@@ -39,5 +40,9 @@ Game toán lớp 1–5 viết bằng HTML/CSS/JS thuần (không framework). To�
 - Câu hỏi: đáp án phải nằm trong lựa chọn, không trùng, không âm (test sẽ kiểm tra).
 
 ## Xuất bản
-Artifact claude.ai `6fe9c196-11c4-40c2-a6ef-6ad00f4ebf3b`: build rồi publish `dist/index.html`.
+Có **hai nơi** chạy cùng một mã nguồn; trang tự nhận ra mình đang ở đâu (`Store.mode`): `cloud` = artifact claude.ai, `server` = Vercel + Supabase, `local` = mở file trực tiếp.
+
+**Vercel + Supabase** (giống repo `nhakhoathanhbinh`): Vercel chạy `python3 build.py`, phục vụ `dist/` và các hàm trong `api/`. Khóa `SUPABASE_SECRET_KEY` chỉ ở server; bảng `bvht_accounts` bật RLS không policy. Tên đăng nhập là duy nhất trên toàn game. Hướng dẫn cài đặt: `README.md` mục "Deploy lên Vercel". Đổi dữ liệu tài khoản thì không cần sửa server (toàn bộ nằm trong cột `data`), trừ khi bảng xếp hạng cần thêm trường → sửa `api/leaderboard.js` và `LB.mergeServer`.
+
+**Artifact claude.ai:** Artifact claude.ai `6fe9c196-11c4-40c2-a6ef-6ad00f4ebf3b`: build rồi publish `dist/index.html`.
 Quyền đang khai báo: `db` (`leaderboard` mọi người đọc, mỗi người ghi phần `leaderboard/{self}`, chủ game gỡ được) + `user`. Thêm quyền mới thì khai báo trước, publish sau.

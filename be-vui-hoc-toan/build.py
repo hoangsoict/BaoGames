@@ -16,7 +16,7 @@ JS = [
     'content/characters.js', 'content/items.js', 'content/sets.js', 'content/backgrounds.js',
     'content/boxes.js', 'content/economy.js',
     'avatar/catalog.js', 'avatar/body.js', 'avatar/head.js', 'avatar/clothes.js', 'avatar/accessories.js', 'avatar/render.js',
-    'core/store.js', 'core/fx.js', 'core/state.js',
+    'core/cloud.js', 'core/store.js', 'core/fx.js', 'core/state.js',
     *[f'features/{f}/{f}.js' for f in FEATURES],
     'main.js',
 ]

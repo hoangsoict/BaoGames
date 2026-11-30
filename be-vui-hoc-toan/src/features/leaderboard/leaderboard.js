@@ -14,15 +14,43 @@ const LB = {
     }, e => { clearTimeout(t); this.state = 'error'; refreshLB(); });
     this.sync(true);
   },
+  // ---- bản Vercel/Supabase: hỏi /api/leaderboard định kỳ; owner = 'local' nếu tài khoản đăng nhập trên máy này ----
+  serverRows: [],
+  startServer() {
+    this.db = 'server'; this.uid = 'local'; this.state = 'loading';
+    if (location.hash === '#admin') this.askPin(); else if (Cloud.pin) this.isOwner = true;
+    this.poll(); setInterval(() => this.poll(), 30000);
+  },
+  async poll() {
+    const r = await Cloud.leaderboard();
+    if (r.ok && Array.isArray(r.data.rows)) { this.state = 'ok'; this.serverRows = r.data.rows; }
+    else if (this.state === 'loading') this.state = 'error';
+    this.mergeServer(); refreshLB();
+  },
+  mergeServer() { // bản trên máy luôn mới nhất cho các bé trong nhà
+    const local = Store.list().filter(a => Cloud.tokens[a.key]).map(a => ensureStats(a)), keys = new Set(local.map(a => a.key));
+    const rows = this.serverRows.filter(p => p && !keys.has(p.key)).map(p => this.row('remote', p.key, p));
+    for (const a of local) if (a.lbShow) rows.push(this.row('local', a.key, { name: a.name, grade: a.grade, correct: a.stats.correct, earned: a.stats.earned, sets: a.sets.length, items: a.items.length, week: a.stats.week, weekCorrect: a.stats.weekCorrect, outfit: a.outfit }));
+    this.rows = rows;
+  },
+  async askPin() {
+    const pin = prompt('Mã PIN chủ game:'); if (!pin) return;
+    Cloud.pin = pin; const r = await Cloud.admin({ action: 'check' });
+    if (r.ok) { this.isOwner = true; try { sessionStorage.setItem('bvht_pin', pin); } catch (e) { } toast('Đã bật quyền chủ game.'); refreshLB(); }
+    else { Cloud.pin = null; toast('Mã PIN chưa đúng.'); }
+  },
+  row(owner, k, p) {
+    return { owner, key: String(k), name: String(p.name || '').slice(0, 16) || 'Bạn nhỏ', grade: Math.min(5, Math.max(1, Math.round(+p.grade) || 1)),
+      correct: Math.max(0, +p.correct || 0), earned: Math.max(0, +p.earned || 0), sets: Math.max(0, +p.sets || 0), items: Math.max(0, +p.items || 0),
+      week: String(p.week || ''), weekCorrect: Math.max(0, +p.weekCorrect || 0), outfit: sanitizeOutfit(p.outfit) };
+  },
   flatten(snap) {
     const out = [];
     snap.docs.forEach(d => {
       if (!d.exists) return; const pl = (d.data() || {}).players || {};
       for (const k in pl) {
         const p = pl[k]; if (!p || typeof p !== 'object') continue;
-        out.push({ owner: d.id, key: String(k), name: String(p.name || '').slice(0, 16) || 'Bạn nhỏ', grade: Math.min(5, Math.max(1, Math.round(+p.grade) || 1)),
-          correct: Math.max(0, +p.correct || 0), earned: Math.max(0, +p.earned || 0), sets: Math.max(0, +p.sets || 0), items: Math.max(0, +p.items || 0),
-          week: String(p.week || ''), weekCorrect: Math.max(0, +p.weekCorrect || 0), outfit: sanitizeOutfit(p.outfit) });
+        out.push(this.row(d.id, k, p));
       }
     });
     return out;
@@ -32,6 +60,7 @@ const LB = {
     clearTimeout(this.timer); this.timer = setTimeout(() => this.write(), now ? 300 : 6000);
   },
   async write() {
+    if (this.db === 'server') { this.mergeServer(); refreshLB(); return; } // máy chủ tự lấy bảng từ tài khoản đã lưu
     if (this.writing) { this.again = true; return; }
     this.writing = true;
     const players = {};
@@ -48,6 +77,12 @@ const LB = {
     if (this.again) { this.again = false; this.write(); }
   },
   async remove(owner, key) { // chỉ chủ game: gỡ một người khỏi bảng
+    if (this.db === 'server') {
+      const r = await Cloud.admin({ action: 'hide', key });
+      if (r.ok) { this.serverRows = this.serverRows.filter(p => p.key !== key); this.mergeServer(); refreshLB(); toast('Đã gỡ khỏi bảng xếp hạng.'); }
+      else toast('Chưa gỡ được, thử lại sau nhé.');
+      return;
+    }
     try {
       const ref = this.db.doc('leaderboard/' + owner), snap = await ref.get();
       if (!snap.exists) return; const pl = Object.assign({}, (snap.data() || {}).players); delete pl[key];
@@ -75,7 +110,7 @@ function renderLB() {
   $('lbGrades').querySelectorAll('button').forEach(b => b.onclick = () => { lbGrade = +b.dataset.g; renderLB(); sClick(); });
   // ghi chú trạng thái
   let note = '';
-  if (!LB.db) note = '🔌 Bảng xếp hạng cần mở game qua link chia sẻ trên claude.ai và đăng nhập Claude. Hiện bé vẫn chơi bình thường, tiến độ lưu trên máy này.';
+  if (!LB.db) note = '🔌 Chưa kết nối được bảng xếp hạng (cần mở game qua link chia sẻ và có mạng). Hiện bé vẫn chơi bình thường, tiến độ lưu trên máy này.';
   else if (LB.state === 'loading') note = '⏳ Đang tải bảng xếp hạng...';
   else if (LB.state === 'slow') note = '⏳ Chưa tải được bảng xếp hạng, có thể mạng đang chậm.';
   else if (LB.state === 'error') note = '⚠️ Không tải được bảng xếp hạng lúc này.';

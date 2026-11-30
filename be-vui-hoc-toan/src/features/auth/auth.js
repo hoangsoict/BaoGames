@@ -26,22 +26,51 @@ async function doRegister(e) {
   if (pw !== pw2) return msg('Hai mật khẩu chưa giống nhau.');
   const salt = newSalt(), hash = await hashPw(salt, pw);
   const girl = regChar === 'ch_girl';
-  const acc = {
+  let acc = {
     key, name, salt, hash, grade: regGrade, level: 1, coins: WELCOME, items: STARTER.slice(), frags: {}, sets: [],
     outfit: girl ? { char: 'ch_girl', hair: 'hr_long', top: 'tp_tee_r', bottom: 'bt_skirt', shoes: 'sh_white', bg: 'bg_class', blush: 'mk_blush_p' } : { char: 'ch_boy', hair: 'hr_short', top: 'tp_tee_b', bottom: 'bt_short', shoes: 'sh_white', bg: 'bg_class' },
     stats: { correct: 0, rounds: 0, perfect: 0, boxes: 0, earned: 0 }, lbShow: true, lastDaily: todayStr(), createdAt: Date.now(),
   };
-  ensureStats(acc); Store.save(acc); login(acc);
+  ensureStats(acc); acc.updatedAt = Date.now();
+  if (Store.mode === 'server') {
+    const r = await Cloud.register(name, pw, acc);
+    if (r.status === 409) return msg('Tên này đã có bạn khác dùng rồi. Bé chọn tên khác nha!');
+    if (!r.ok) return msg('Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.');
+    acc = ensureStats(r.data.acc);
+  }
+  Store.save(acc); login(acc);
   sFan(); confetti(150);
   modal(`<div class="big">🎉</div><h2>Chào mừng ${esc(name)}!</h2><p>Bé được tặng <b>${WELCOME} 🪙</b> để mở hộp quà đầu tiên.</p><div class="row center"><button class="btn" id="mGo">🎁 Mở quà ngay</button><button class="btn ghost" id="mLater">Học trước đã</button></div>`);
   $('mGo').onclick = () => { closeModal(); openShop(); }; $('mLater').onclick = closeModal;
 }
 async function doLogin(e) {
   e.preventDefault();
-  const key = normKey($('lgName').value.trim()), pw = $('lgPw').value, acc = Store.cache[key];
+  const key = normKey($('lgName').value.trim()), pw = $('lgPw').value;
+  let acc = Store.cache[key];
+  if (Store.mode === 'server') {
+    const r = await serverLogin($('lgName').value.trim(), pw, acc);
+    if (r === 'pw') { $('authMsg').textContent = 'Mật khẩu chưa đúng rồi. Thử lại nhé!'; sBad(); return; }
+    if (r && r !== 'offline') { login(r); return dailyGift(); }
+    if (r !== 'offline') acc = null; // máy chủ không có tên này
+  }
   if (!acc) { $('authMsg').textContent = 'Không tìm thấy tên này. Bé kiểm tra lại hoặc tạo tài khoản mới nhé.'; sBad(); return; }
   if (await hashPw(acc.salt, pw) !== acc.hash) { $('authMsg').textContent = 'Mật khẩu chưa đúng rồi. Thử lại nhé!'; sBad(); return; }
-  login(acc);
+  login(acc); dailyGift();
+}
+/* Đăng nhập qua máy chủ: trả về tài khoản, 'pw' (sai mật khẩu), 'offline', hoặc null (không có tên). */
+async function serverLogin(name, pw, loc) {
+  let r = await Cloud.login(name, pw);
+  if (r.status === 404 && loc && await hashPw(loc.salt, pw) === loc.hash) r = await Cloud.register(loc.name, pw, loc); // tài khoản cũ chỉ có trên máy này: đưa lên máy chủ
+  if (r.status === 401) return 'pw';
+  if (r.status === 404) return null;
+  if (!r.ok) return 'offline';
+  let a = r.data.acc;
+  if (loc && (loc.updatedAt || 0) > (a.updatedAt || 0)) a = Object.assign(loc, { salt: a.salt, hash: a.hash }); // máy này mới hơn
+  ensureStats(a); Store.cache[a.key] = a; Store.saveLocal(); Store.push(a);
+  return a;
+}
+function dailyGift() {
+  const acc = me; if (!acc) return;
   if (acc.lastDaily !== todayStr()) { acc.lastDaily = todayStr(); addCoins(DAILY); save(); renderHeader(); setTimeout(() => { sGood(); confetti(60); toast(`🌞 Quà chào ngày mới: +${DAILY} 🪙`); }, 400); }
 }
 function login(acc) {

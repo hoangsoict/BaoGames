@@ -1,0 +1,16 @@
+/* POST /api/register { name, pw, acc } -> { acc, token }. Tên đăng nhập là duy nhất trên toàn game. */
+const { db, TABLE, api, normKey, hashPw, newSalt, cleanData, signToken, toAcc } = require('./_lib');
+module.exports = api(['POST'], async (req, res, b) => {
+  const name = String(b.name || '').trim().replace(/\s+/g, ' '), key = normKey(name), pw = String(b.pw || '');
+  if (name.length < 2 || name.length > 16 || key.length < 2) return res.status(400).json({ error: 'name' });
+  if (pw.length < 4 || pw.length > 64) return res.status(400).json({ error: 'pw' });
+  const data = cleanData(b.acc); if (!data) return res.status(400).json({ error: 'acc' });
+  const salt = newSalt();
+  const row = { key, name, salt, hash: hashPw(salt, pw), data: Object.assign(data, { key, name }), updated_at: Math.round(+data.updatedAt || Date.now()) };
+  const { error } = await db().from(TABLE).insert(row);
+  if (error) {
+    if (error.code === '23505') return res.status(409).json({ error: 'taken' });
+    throw error;
+  }
+  res.json({ acc: toAcc(row), token: signToken(key) });
+});

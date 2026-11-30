@@ -1,0 +1,14 @@
+{
+  "name": "be-vui-hoc-toan",
+  "private": true,
+  "description": "Game toán lớp 1–5. Trang tĩnh dist/ + API Vercel (api/) dùng Supabase.",
+  "scripts": {
+    "build": "python3 build.py"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

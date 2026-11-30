@@ -6,3 +6,6 @@ tests/shots/
 .DS_Store
 Thumbs.db
 dist/
+.env
+.env.local
+.vercel/

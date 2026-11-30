@@ -31,5 +31,7 @@ function renderHeader() {
 }
 function renderStorageNote() {
   const el = $('storeNote'); if (!el) return;
-  el.textContent = Store.mode === 'cloud' ? '☁️ Tiến độ được lưu vào kho riêng của bạn, mở trên máy khác vẫn còn.' : '💾 Tiến độ đang được lưu trên trình duyệt của máy này.';
+  el.textContent = Store.mode === 'cloud' ? '☁️ Tiến độ được lưu vào kho riêng của bạn, mở trên máy khác vẫn còn.'
+    : Store.mode === 'server' ? '☁️ Tiến độ được lưu trên máy chủ của game. Sang máy khác chỉ cần đăng nhập đúng tên và mật khẩu.'
+    : '💾 Tiến độ đang được lưu trên trình duyệt của máy này.';
 }

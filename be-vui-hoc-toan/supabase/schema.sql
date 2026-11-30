@@ -1,0 +1,17 @@
+-- Bé Vui Học Toán: chạy một lần trong Supabase > SQL Editor.
+-- Mỗi tài khoản của bé là một dòng; toàn bộ tiến độ (xu, đồ, thống kê) nằm trong cột data (jsonb).
+create table if not exists public.bvht_accounts (
+  key text primary key,                       -- tên đăng nhập đã chuẩn hoá (bỏ dấu, chữ thường)
+  name text not null,                         -- tên hiển thị
+  salt text not null,
+  hash text not null,                         -- sha256(salt|mật khẩu)
+  data jsonb not null default '{}'::jsonb,
+  lb_hidden boolean not null default false,   -- chủ game gỡ khỏi bảng xếp hạng
+  updated_at bigint not null default 0,       -- updatedAt (ms) của bản đang lưu
+  created_at timestamptz not null default now()
+);
+create index if not exists bvht_accounts_lb_idx on public.bvht_accounts (lb_hidden, updated_at desc);
+
+-- Bật RLS và KHÔNG tạo policy nào: chỉ server (khóa secret trên Vercel) đọc/ghi được,
+-- khóa publishable/anon ở trình duyệt không chạm được vào bảng.
+alter table public.bvht_accounts enable row level security;
