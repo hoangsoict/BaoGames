@@ -110,7 +110,7 @@ function renderLB() {
   $('lbGrades').querySelectorAll('button').forEach(b => b.onclick = () => { lbGrade = +b.dataset.g; renderLB(); sClick(); });
   // ghi chú trạng thái
   let note = '';
-  if (!LB.db) note = '🔌 Chưa kết nối được bảng xếp hạng (cần mở game qua link chia sẻ và có mạng). Hiện bé vẫn chơi bình thường, tiến độ lưu trên máy này.';
+  if (!LB.db) note = '🔌 Chưa kết nối được bảng xếp hạng. Kiểm tra mạng rồi tải lại trang nhé.';
   else if (LB.state === 'loading') note = '⏳ Đang tải bảng xếp hạng...';
   else if (LB.state === 'slow') note = '⏳ Chưa tải được bảng xếp hạng, có thể mạng đang chậm.';
   else if (LB.state === 'error') note = '⚠️ Không tải được bảng xếp hạng lúc này.';

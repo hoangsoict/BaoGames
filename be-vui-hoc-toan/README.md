@@ -5,7 +5,7 @@ Chạy như một trang web trên claude.ai: https://claude.ai/artifact/EpXpqTMA
 
 ## Công nghệ
 HTML + CSS + JavaScript thuần, không framework. Nhân vật và quần áo vẽ bằng SVG từ code, âm thanh tạo bằng Web Audio.
-Dữ liệu lưu trong kho dữ liệu của trang trên claude.ai (`claude.use("db")`), hoặc trong Supabase qua các API ở `api/` khi chạy trên Vercel; luôn có bản dự phòng trong `localStorage`.
+Dữ liệu lưu trong kho dữ liệu của trang trên claude.ai (`claude.use("db")`), hoặc trong Supabase qua các API ở `api/` khi chạy trên Vercel. Game **không** lưu tiến độ trên trình duyệt: không kết nối được kho dữ liệu thì chưa vào chơi được (trình duyệt chỉ giữ vé đăng nhập và cài đặt âm thanh).
 
 ## Cấu trúc
 ```
@@ -25,7 +25,7 @@ CLAUDE.md       Bản đồ dự án cho Claude
 
 ## Làm việc
 ```bash
-python build.py            # tạo dist/index.html (mở trực tiếp bằng trình duyệt để chơi thử)
+python build.py            # tạo dist/index.html (mở trực tiếp sẽ báo chưa có kho dữ liệu; chơi thử qua test hoặc Vercel)
 python check.py            # build + mọi test (--fast: bỏ test trình duyệt)
 node tools/inventory.js    # xem nội dung đang có
 ```

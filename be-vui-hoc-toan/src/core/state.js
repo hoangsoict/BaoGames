@@ -33,5 +33,8 @@ function renderStorageNote() {
   const el = $('storeNote'); if (!el) return;
   el.textContent = Store.mode === 'cloud' ? '☁️ Tiến độ được lưu vào kho riêng của bạn, mở trên máy khác vẫn còn.'
     : Store.mode === 'server' ? '☁️ Tiến độ được lưu trên máy chủ của game. Sang máy khác chỉ cần đăng nhập đúng tên và mật khẩu.'
-    : '💾 Tiến độ đang được lưu trên trình duyệt của máy này.';
+    : Store.mode === 'connecting' ? '⏳ Đang kết nối kho dữ liệu...'
+    : '🔌 Chưa kết nối được kho dữ liệu nên chưa vào chơi được (game chỉ lưu tiến độ trên máy chủ). Kiểm tra mạng rồi tải lại trang nhé.';
+  el.classList.toggle('warn', Store.mode === 'off');
+  document.querySelectorAll('#loginBox button[type=submit], #regBox button[type=submit]').forEach(b => { b.disabled = !Store.ready(); });
 }

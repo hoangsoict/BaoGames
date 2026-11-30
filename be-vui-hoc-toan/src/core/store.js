@@ -1,67 +1,71 @@
-/* ---------- Lưu trữ: kho dữ liệu artifact claude.ai HOẶC máy chủ Vercel/Supabase (cloud.js), luôn kèm bản trên trình duyệt ----------
-   mode: 'local' (chỉ máy này) · 'cloud' (artifact claude.ai) · 'server' (Vercel + Supabase) */
-const LS_KEY = 'beVuiHocToan_v2';
+/* ---------- Lưu trữ: CHỈ lưu vào kho dữ liệu, không lưu tiến độ trên trình duyệt ----------
+   mode: 'connecting' → 'cloud' (artifact claude.ai, claude.use('db')) | 'server' (Vercel + Supabase, xem cloud.js) | 'off' (không kết nối được: không cho vào chơi).
+   Trình duyệt chỉ giữ "vé" đăng nhập của bản Vercel (cloud.js) và cài đặt âm thanh. */
+const LEGACY_LS = 'beVuiHocToan_v2'; // bản cũ từng lưu tiến độ trên máy: chỉ đọc để đưa tài khoản lên máy chủ khi bé đăng nhập
 const Store = {
-  cache: {}, db: null, uid: null, mode: 'local', canWrite: true, timers: {}, writing: {}, pending: {},
-  loadLocal() { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}') || {}; } catch (e) { return {}; } },
-  saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(this.cache)); } catch (e) { } },
+  cache: {}, db: null, uid: null, mode: 'connecting', canWrite: true, timers: {}, writing: {}, pending: {}, dirty: new Set(), warned: false,
+  ready() { return this.mode === 'cloud' || this.mode === 'server'; },
   async init() {
-    this.cache = this.loadLocal();
-    try {
-      if (!(window.claude && window.claude.use)) return await this.initServer();
-      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-      if (!db || !user) return;
-      const id = await user.id(); if (!id) return;
-      const col = db.collection('data/users/' + id);
-      const snap = await Promise.race([col.get(), new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), 10000))]);
-      this.db = db; this.uid = id; this.mode = 'cloud';
-      LB.start(db, id, user);
-      const remoteKeys = new Set();
-      snap.docs.forEach(d => {
-        if (!d.exists || !d.id.startsWith('acc_')) return;
-        const a = JSON.parse(JSON.stringify(d.data())), k = d.id.slice(4); remoteKeys.add(k);
-        const loc = this.cache[k];
-        if (!loc || (a.updatedAt || 0) >= (loc.updatedAt || 0)) this.cache[k] = a; else this.push(loc);
-      });
-      for (const k in this.cache) if (!remoteKeys.has(k)) this.push(this.cache[k]);
-      this.saveLocal();
-    } catch (e) { this.db = null; this.mode = 'local'; }
+    try { if (window.claude && window.claude.use) await this.initCloud(); else await this.initServer(); } catch (e) { this.db = null; }
+    if (!this.ready()) this.mode = 'off';
+  },
+  async initCloud() {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    const snap = await Promise.race([db.collection('data/users/' + id).get(), new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), 10000))]);
+    this.db = db; this.uid = id; this.mode = 'cloud';
+    snap.docs.forEach(d => { if (d.exists && d.id.startsWith('acc_')) this.cache[d.id.slice(4)] = JSON.parse(JSON.stringify(d.data())); });
+    LB.start(db, id, user);
   },
   async initServer() {
     if (!(await Cloud.init())) return;
     this.mode = 'server'; LB.startServer();
-    // đồng bộ các tài khoản đã đăng nhập trên máy này: bản nào mới hơn thì thắng (server trả bản mới hơn nếu có)
-    for (const k in this.cache) if (Cloud.tokens[k]) this.push(this.cache[k]);
+    const keys = Object.keys(Cloud.tokens), res = await Promise.all(keys.map(k => Cloud.load(k)));
+    res.forEach((r, i) => { if (r.ok) this.cache[keys[i]] = r.data.acc; else if (r.status === 401 || r.status === 404) Cloud.forget(keys[i]); });
+  },
+  legacy(key) { try { return (JSON.parse(localStorage.getItem(LEGACY_LS) || '{}') || {})[key] || null; } catch (e) { return null; } },
+  dropLegacy(key) {
+    try { const o = JSON.parse(localStorage.getItem(LEGACY_LS) || '{}') || {}; delete o[key]; Object.keys(o).length ? localStorage.setItem(LEGACY_LS, JSON.stringify(o)) : localStorage.removeItem(LEGACY_LS); } catch (e) { }
   },
   async pushServer(acc) {
     const r = await Cloud.save(acc);
     if (r.status === 0 || r.status >= 500) throw { code: 'unavailable' };
-    if (r.status === 401) { delete Cloud.tokens[acc.key]; Cloud.saveTokens(); return; } // vé hết hạn: lần đăng nhập sau sẽ đồng bộ lại
-    if (r.data.newer && !(me && me.key === acc.key)) { this.cache[acc.key] = r.data.newer; this.saveLocal(); if (!me) renderAuth(); }
+    if (r.status === 401) throw { code: 'revoked' }; // vé hết hạn: phải đăng nhập lại
+    if (r.data.newer && !(me && me.key === acc.key)) this.cache[acc.key] = r.data.newer;
   },
   async push(acc) {
-    if (!(this.db || this.mode === 'server') || !this.canWrite) return; const k = acc.key;
+    if (!this.ready() || !this.canWrite) return; const k = acc.key;
     if (this.writing[k]) { this.pending[k] = acc; return; }
     this.writing[k] = true;
     try {
       if (this.mode === 'server') await this.pushServer(acc);
       else await this.db.collection('data/users/' + this.uid).doc('acc_' + k).set(JSON.parse(JSON.stringify(acc)));
+      if (!this.pending[k]) this.dirty.delete(k);
+      if (this.warned && !this.dirty.size) { this.warned = false; toast('✅ Đã lưu lại tiến độ.'); }
     }
     catch (e) {
-      if (e && e.code === 'unavailable') { setTimeout(() => this.push(this.cache[k] || acc), (this.mode === 'server' ? 8000 : 1500) + Math.random() * 1500); }
-      else if (e && ['invalid_argument', 'revoked', 'not_granted', 'capability_disabled'].includes(e.code)) { this.canWrite = false; this.mode = 'local'; renderStorageNote(); }
-      else if (e && e.code === 'quota_exceeded') toast('Kho lưu trữ đã đầy, tiến độ chỉ được lưu trên máy này.');
+      const code = e && e.code;
+      if (code === 'unavailable') {
+        if (!this.warned) { this.warned = true; toast('📶 Mất kết nối. Đừng đóng game, tiến độ sẽ được lưu khi có mạng lại.'); }
+        setTimeout(() => this.push(this.cache[k] || acc), (this.mode === 'server' ? 5000 : 1500) + Math.random() * 1500);
+      }
+      else if (code === 'revoked' && this.mode === 'server') { Cloud.forget(k); toast('Phiên đăng nhập đã hết hạn. Bé đăng nhập lại để lưu tiến độ nhé.'); if (me && me.key === k) logout(); }
+      else if (['invalid_argument', 'revoked', 'not_granted', 'capability_disabled'].includes(code)) { this.canWrite = false; toast('⚠️ Không lưu được tiến độ: bạn chưa có quyền ghi vào kho dữ liệu.'); }
+      else if (code === 'quota_exceeded') toast('⚠️ Kho dữ liệu đã đầy, tiến độ mới chưa được lưu.');
     }
     this.writing[k] = false;
     if (this.pending[k]) { const n = this.pending[k]; delete this.pending[k]; this.push(n); }
   },
   save(acc) {
-    acc.updatedAt = Date.now(); this.cache[acc.key] = acc; this.saveLocal();
-    clearTimeout(this.timers[acc.key]); this.timers[acc.key] = setTimeout(() => this.push(acc), 800);
+    acc.updatedAt = Date.now(); this.cache[acc.key] = acc; this.dirty.add(acc.key);
+    clearTimeout(this.timers[acc.key]); this.timers[acc.key] = setTimeout(() => this.push(this.cache[acc.key]), 800);
     LB.sync();
   },
   list() { return Object.values(this.cache).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); },
 };
+// còn tiến độ chưa lưu xong thì hỏi lại trước khi đóng trang
+addEventListener('beforeunload', e => { if (Store.dirty.size) { e.preventDefault(); e.returnValue = ''; } });
 
 async function hashPw(salt, pw) {
   const data = salt + '|' + pw;

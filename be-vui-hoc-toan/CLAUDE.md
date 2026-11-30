@@ -21,7 +21,7 @@ Game toán lớp 1–5 viết bằng HTML/CSS/JS thuần (không framework). To�
 | Quy tắc mặc đồ, sổ đồ `IT` | `src/avatar/catalog.js` | |
 | Một màn hình | `src/features/<tên>/` gồm `.js` (logic), `.css`, `.html` (khung) | auth, home, game, wardrobe, shop, leaderboard, collection, install |
 | Gắn nút / khởi động | `src/main.js` | |
-| Lưu dữ liệu, tài khoản | `src/core/store.js` | lưu `claude.use('db')` tại `data/users/<uid>/acc_<key>`, dự phòng `localStorage` |
+| Lưu dữ liệu, tài khoản | `src/core/store.js` | **chỉ** lưu vào kho dữ liệu: `claude.use('db')` tại `data/users/<uid>/acc_<key>` hoặc Supabase qua `api/`. Không lưu tiến độ trong `localStorage`; không kết nối được thì `Store.mode = 'off'` và không cho vào chơi |
 | Bản Vercel: gọi API | `src/core/cloud.js` (trình duyệt), `api/*.js` (server), `supabase/schema.sql` | chỉ dùng khi không có `window.claude`; `Store.mode === 'server'` |
 | Thống kê, xu, `me`, `show()` | `src/core/state.js` | thêm trường mới cho tài khoản → đặt mặc định trong `ensureStats` |
 | Âm thanh, pháo giấy, toast, modal | `src/core/fx.js` | |

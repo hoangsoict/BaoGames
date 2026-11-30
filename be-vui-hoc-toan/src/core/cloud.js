@@ -25,6 +25,8 @@ const Cloud = {
   keep(r) { if (r.ok && r.data.token) { this.tokens[r.data.acc.key] = r.data.token; this.saveTokens(); } return r; },
   async register(name, pw, acc) { return this.keep(await this.call('POST', 'register', { name, pw, acc })); },
   async login(name, pw) { return this.keep(await this.call('POST', 'login', { name, pw })); },
+  load(key) { return this.call('GET', 'account', null, key); },
+  forget(key) { delete this.tokens[key]; this.saveTokens(); },
   save(acc) { return this.tokens[acc.key] ? this.call('PUT', 'account', { acc }, acc.key) : Promise.resolve({ ok: false, status: 401, data: {} }); },
   leaderboard() { return this.call('GET', 'leaderboard'); },
   admin(body) { return this.call('POST', 'admin', Object.assign({ pin: this.pin }, body)); },

@@ -20,9 +20,9 @@ document.addEventListener('keydown', e => {
 });
 
 (async () => {
-  renderAuth(); authTab(Store.list().length ? 'login' : 'reg'); show('auth');
+  renderAuth(); authTab('login'); show('auth');
   await Store.init();
   let cur = null; try { cur = sessionStorage.getItem('bvht_cur'); } catch (e) { }
   if (!me && cur && Store.cache[cur]) login(Store.cache[cur]);
-  else if (!me) renderAuth();
+  else if (!me) { renderAuth(); authTab(Store.list().length ? 'login' : 'reg'); }
 })();

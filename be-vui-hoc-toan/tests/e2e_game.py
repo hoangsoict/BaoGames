@@ -16,6 +16,7 @@ with sync_playwright() as p:
     pg=b.new_page(viewport={'width':1100,'height':900})
     pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.on('console',lambda m: m.type=='error' and errs.append(m.text))
+    pg.add_init_script((HERE/'mock_db.js').read_text(encoding='utf-8'))
     pg.goto(PAGE); pg.wait_for_timeout(800)
     pg.screenshot(path=str(SHOTS/'1_auth.png'))
     pg.fill('#rgName','Minh Anh'); pg.fill('#rgPw','1234'); pg.fill('#rgPw2','1234')

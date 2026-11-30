@@ -2,7 +2,7 @@
 let regGrade = 1, regChar = 'ch_girl';
 function renderAuth() {
   const list = Store.list();
-  $('accList').innerHTML = list.length ? list.map(a => `<button class="acc" data-k="${esc(a.key)}"><span class="face">${avatarSVG(a.outfit, 'face')}</span><b>${esc(a.name)}</b><small>Lớp ${a.grade}</small></button>`).join('') : '<p class="muted">Chưa có tài khoản nào trên máy này. Bấm "Tạo tài khoản" nhé!</p>';
+  $('accList').innerHTML = list.length ? list.map(a => `<button class="acc" data-k="${esc(a.key)}"><span class="face">${avatarSVG(a.outfit, 'face')}</span><b>${esc(a.name)}</b><small>Lớp ${a.grade}</small></button>`).join('') : (Store.ready() ? '<p class="muted">Chưa có ai đăng nhập trên máy này. Bé đăng nhập hoặc bấm "Tạo tài khoản" nhé!</p>' : '');
   $('accList').querySelectorAll('.acc').forEach(b => b.onclick = () => { const a = Store.cache[b.dataset.k]; $('lgName').value = a.name; $('lgPw').focus(); sClick(); });
   $('regGrades').innerHTML = [1, 2, 3, 4, 5].map(g => `<button data-g="${g}" class="${g === regGrade ? 'on' : ''}">Lớp ${g}</button>`).join('');
   $('regGrades').querySelectorAll('button').forEach(b => b.onclick = () => { regGrade = +b.dataset.g; renderAuth(); sClick(); });
@@ -15,8 +15,10 @@ function authTab(t) {
   $('tabLogin').classList.toggle('on', t === 'login'); $('tabReg').classList.toggle('on', t === 'reg');
   $('loginBox').hidden = t !== 'login'; $('regBox').hidden = t !== 'reg'; $('authMsg').textContent = '';
 }
+const notReady = () => { $('authMsg').textContent = Store.mode === 'connecting' ? 'Đang kết nối kho dữ liệu, bé đợi một chút nhé.' : 'Chưa kết nối được kho dữ liệu. Kiểm tra mạng rồi tải lại trang nhé.'; sBad(); };
 async function doRegister(e) {
   e.preventDefault();
+  if (!Store.ready()) return notReady();
   const name = $('rgName').value.trim().replace(/\s+/g, ' '), pw = $('rgPw').value, pw2 = $('rgPw2').value, key = normKey(name);
   const msg = m => { $('authMsg').textContent = m; sBad(); };
   if (name.length < 2 || key.length < 2) return msg('Tên cần ít nhất 2 chữ cái nhé.');
@@ -45,28 +47,29 @@ async function doRegister(e) {
 }
 async function doLogin(e) {
   e.preventDefault();
-  const key = normKey($('lgName').value.trim()), pw = $('lgPw').value;
+  if (!Store.ready()) return notReady();
+  const name = $('lgName').value.trim(), key = normKey(name), pw = $('lgPw').value;
+  const msg = m => { $('authMsg').textContent = m; sBad(); };
   let acc = Store.cache[key];
   if (Store.mode === 'server') {
-    const r = await serverLogin($('lgName').value.trim(), pw, acc);
-    if (r === 'pw') { $('authMsg').textContent = 'Mật khẩu chưa đúng rồi. Thử lại nhé!'; sBad(); return; }
-    if (r && r !== 'offline') { login(r); return dailyGift(); }
-    if (r !== 'offline') acc = null; // máy chủ không có tên này
-  }
-  if (!acc) { $('authMsg').textContent = 'Không tìm thấy tên này. Bé kiểm tra lại hoặc tạo tài khoản mới nhé.'; sBad(); return; }
-  if (await hashPw(acc.salt, pw) !== acc.hash) { $('authMsg').textContent = 'Mật khẩu chưa đúng rồi. Thử lại nhé!'; sBad(); return; }
+    const r = await serverLogin(name, pw);
+    if (r === 'pw') return msg('Mật khẩu chưa đúng rồi. Thử lại nhé!');
+    if (r === 'offline') return msg('Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.');
+    acc = r;
+  } else if (acc && await hashPw(acc.salt, pw) !== acc.hash) return msg('Mật khẩu chưa đúng rồi. Thử lại nhé!');
+  if (!acc) return msg('Không tìm thấy tên này. Bé kiểm tra lại hoặc tạo tài khoản mới nhé.');
   login(acc); dailyGift();
 }
-/* Đăng nhập qua máy chủ: trả về tài khoản, 'pw' (sai mật khẩu), 'offline', hoặc null (không có tên). */
-async function serverLogin(name, pw, loc) {
+/* Đăng nhập qua máy chủ: trả về tài khoản, 'pw' (sai mật khẩu), 'offline', hoặc null (không có tên).
+   Tài khoản của bản cũ (lưu trên trình duyệt) mà máy chủ chưa có: đưa lên máy chủ rồi xoá khỏi trình duyệt. */
+async function serverLogin(name, pw) {
   let r = await Cloud.login(name, pw);
-  if (r.status === 404 && loc && await hashPw(loc.salt, pw) === loc.hash) r = await Cloud.register(loc.name, pw, loc); // tài khoản cũ chỉ có trên máy này: đưa lên máy chủ
+  const old = r.status === 404 ? Store.legacy(normKey(name)) : null;
+  if (old && await hashPw(old.salt, pw) === old.hash) { ensureStats(old); r = await Cloud.register(old.name, pw, old); if (r.ok) Store.dropLegacy(old.key); }
   if (r.status === 401) return 'pw';
   if (r.status === 404) return null;
   if (!r.ok) return 'offline';
-  let a = r.data.acc;
-  if (loc && (loc.updatedAt || 0) > (a.updatedAt || 0)) a = Object.assign(loc, { salt: a.salt, hash: a.hash }); // máy này mới hơn
-  ensureStats(a); Store.cache[a.key] = a; Store.saveLocal(); Store.push(a);
+  const a = ensureStats(r.data.acc); Store.cache[a.key] = a;
   return a;
 }
 function dailyGift() {
