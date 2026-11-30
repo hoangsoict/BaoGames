@@ -12,3 +12,8 @@
 .piece small{font-size:11px;line-height:1.1;font-weight:700}
 .piece.big{min-height:120px;border:3px solid var(--rc)}
 .charg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+
+.tiers{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}
+.tier{display:flex;gap:8px;align-items:baseline;font-size:13px;background:#f3f6fb;border-radius:10px;padding:4px 8px;color:#7a7f99}
+.tier i{font-style:normal;font-weight:800;min-width:46px}
+.tier.on{background:#fff4d6;color:#2b2d42;box-shadow:inset 0 0 0 2px var(--gold)}

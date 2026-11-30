@@ -80,6 +80,7 @@ function login(acc) {
   me = ensureStats(acc); $('lgPw').value = ''; $('rgPw').value = ''; $('rgPw2').value = '';
   setCur(acc.key);
   renderHeader(); renderHome(); show('home');
+  if (!me.pets.active) setTimeout(petStarter, 500);
 }
 function logout() { me = null; setCur(null); renderAuth(); authTab('login'); show('auth'); }
 /* Bé đang đăng nhập (chỉ là tên tài khoản, không phải tiến độ): giữ trong localStorage để tải lại trang,

@@ -7,7 +7,7 @@ function startGame(topic) {
   show('game'); nextQ();
 }
 function makeQ() {
-  const keys = GRADES[me.grade].topics.map(t => t[0]);
+  const keys = GRADES[me.playGrade].topics.map(t => t[0]);
   const k = game.topic === 'mix' ? pick(keys) : game.topic;
   return GEN[k](me.level);
 }
@@ -32,9 +32,9 @@ function answer(btn, val) {
   if (val === q.ans) {
     game.locked = true; btn.classList.add('right');
     const first = game.tries === 0;
-    let pts = first ? LEVELS[me.level - 1].pts : RETRY_PTS, bonus = false;
+    let pts = LEVELS[me.level - 1].pts, bonus = false;
     ensureStats(me);
-    if (first) { game.streak++; game.correct++; me.stats.correct++; me.stats.weekCorrect++; if (game.streak % 3 === 0) { pts += STREAK_BONUS; bonus = true; } } else game.streak = 0;
+    if (first) { const lv0 = lvlOf(me); game.streak++; game.correct++; me.stats.correct++; me.stats.weekCorrect++; gainPetExp(1); if (lvlOf(me) > lv0) setTimeout(() => { confetti(160); toast(`⭐ Bé lên cấp ${lvlOf(me)}! ❤️+${PER_LEVEL.hp} ⚔️+${PER_LEVEL.atk}`); }, 600); if (game.streak % 3 === 0) { pts += STREAK_BONUS; bonus = true; } } else game.streak = 0;
     game.earned += pts; addCoins(pts); save();
     sGood(); floatText(btn, `+${pts} 🪙`); confetti(bonus ? 120 : 50);
     $('feedback').className = 'feedback good'; $('feedback').textContent = pick(PRAISE) + (bonus ? ` Chuỗi ${game.streak} câu, thưởng thêm ${STREAK_BONUS} 🪙!` : '');
@@ -45,7 +45,7 @@ function answer(btn, val) {
     $('streak').textContent = '';
     $('feedback').className = 'feedback bad'; $('feedback').textContent = pick(ENCOURAGE);
     $('hint').textContent = '💡 Gợi ý: ' + q.hint;
-    if (game.tries >= 2) {
+    if (game.tries >= 1) {
       game.locked = true;
       [...$('choices').children].forEach(b => { if (b.textContent === q.ans) b.classList.add('right'); });
       $('feedback').textContent = `Đáp án là ${q.ans}. Câu sau bé sẽ làm được! 🌈`;

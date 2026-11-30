@@ -12,7 +12,8 @@ body.authed .hdr-right{display:flex}
 .pill{background:#fff;border-radius:999px;padding:4px 12px;font-weight:800;font-size:18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:6px;border:0;cursor:pointer}
 .pill .face{width:34px;height:34px;border-radius:50%;overflow:hidden;background:#fdf0e6;display:block}
 .pill .face svg{width:100%;height:100%}
-.pill small{font-weight:700;color:#7a7f99}
+.pill small{font-weight:700;color:#7a7f99;display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.xpbar{display:block;width:46px;height:5px;border-radius:3px;background:#e6e8f2;overflow:hidden;margin-top:2px}.xpbar b{display:block;height:100%;background:linear-gradient(90deg,#4cc9f0,#7b61ff)}
 #coinPill{background:#fff8e1}
 .screen{display:none;animation:pop .35s ease}
 .screen.active{display:block}
@@ -24,7 +25,7 @@ h3{font-size:20px;margin:14px 0 8px}
 p{font-size:18px;margin:6px 0}
 .muted{color:#6b7280;font-size:16px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.row.center{justify-content:center}
+.row.center,.seg.center{justify-content:center}
 .btn{all:unset;cursor:pointer;background:var(--primary);color:#fff;font-weight:800;font-size:20px;padding:10px 22px;border-radius:18px;box-shadow:0 6px 0 var(--primary-d);text-align:center;display:inline-block}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--primary-d)}
 .btn.ghost{background:#eef5fb;color:var(--ink);box-shadow:0 6px 0 #cfdfeb}
@@ -42,3 +43,4 @@ p{font-size:18px;margin:6px 0}
 @keyframes bootBob{to{transform:translateY(-12px)}}
 body.booting #boot{display:block}
 body.booting .screen{display:none!important}
+.btn.red{background:#e63946;box-shadow:0 6px 0 #a4161a}

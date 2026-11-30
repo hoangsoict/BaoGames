@@ -17,9 +17,15 @@ Game toán lớp 1–5 viết bằng HTML/CSS/JS thuần (không framework). To�
 | Thêm bộ sưu tập 5 mảnh | `src/content/sets.js` | 5 món `[id, tên, nhóm, mẫu, màu, thêm]` |
 | Nhân vật / phông nền | `content/characters.js`, `content/backgrounds.js` | |
 | Giá hộp, tỉ lệ, điểm thưởng | `content/boxes.js`, `content/economy.js` | |
+| Chỉ số chiến đấu, bảng cấp (tối đa 20) | `content/stats.js` (số liệu), `core/stats.js` (`calcStats`, `levelInfo`) | chỉ số đồ tính theo ô × độ hiếm; test: `tests/test_stats.js` |
+| Thú cưng, trứng | `content/pets.js` (dữ liệu), `pet/parts.js` (mẫu vẽ từng loài), `pet/render.js` (`petSVG`), `features/pets/` (chuồng thú, nở trứng, `gainPetExp`) | `acc.pets = {owned:{id:{exp}}, active, candy}` |
+| Đánh quái (Phiêu lưu) | `content/monsters.js` (chỉ số quái, cân bằng), `battle/engine.js` (luật trận, hiệu ứng bộ, chiêu thú), `battle/monster.js` (hình quái), `features/battle/` (màn hình, thưởng) | `acc.adv = {topicId: số quái đã thắng}`; test: `tests/test_battle.js` |
+| Hành động ngẫu nhiên của nhân vật ở trang chủ | `features/home/acts.js` (danh sách `HOME_ACTS`), keyframes `act-<id>` trong `home.css` | avatar vẽ với `{anim:1}` có nhóm `.av-head` và lớp mặt `.av-closed/.av-happy/.av-mouth` |
+| Hành động ngẫu nhiên của thú cưng | `features/pets/acts.js` (`PET_ACTS`), CSS `pact-<id>` trong `pets.css`, tiếng kêu/món ăn: `PET_FLAVOR` trong `content/pets.js` | thú vẽ với `{anim:1}` có `.p-tail`, `.p-head`, `.p-closed/.p-happy` |
+| Thưởng bộ 2/3/4/5 món | `content/setbonus.js` | `st` = cộng chỉ số, `fx` = hiệu ứng trong trận; mảnh bộ mặc được ngay khi có |
 | Mẫu vẽ mới (kiểu áo, mũ…) | `src/avatar/<phần>.js` | head.js: tóc, mũ, kính, tai, mặt · clothes.js: áo, quần, váy, giày · accessories.js: cổ, tay, lưng · body.js: nền, đuôi · render.js: thứ tự lớp vẽ |
 | Quy tắc mặc đồ, sổ đồ `IT` | `src/avatar/catalog.js` | |
-| Một màn hình | `src/features/<tên>/` gồm `.js` (logic), `.css`, `.html` (khung) | auth, home, game, wardrobe, shop, leaderboard, collection, install |
+| Một màn hình | `src/features/<tên>/` gồm `.js` (logic), `.css`, `.html` (khung) | auth, home, game, wardrobe, shop, leaderboard, collection, pets, battle, install |
 | Gắn nút / khởi động | `src/main.js` | |
 | Lưu dữ liệu, tài khoản | `src/core/store.js` | **chỉ** lưu vào kho dữ liệu: `claude.use('db')` tại `data/users/<uid>/acc_<key>` hoặc Supabase qua `api/`. Không lưu tiến độ trong `localStorage`; không kết nối được thì `Store.mode = 'off'` và không cho vào chơi |
 | Bản Vercel: gọi API | `src/core/cloud.js` (trình duyệt), `api/*.js` (server), `supabase/schema.sql` | chỉ dùng khi không có `window.claude`; `Store.mode === 'server'` |

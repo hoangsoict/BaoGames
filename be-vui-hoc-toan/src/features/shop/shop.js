@@ -27,6 +27,7 @@ function openBox(acc, box) {
     else if (r.type === 'item') acc.items.push(r.id);
     else {
       (acc.frags[r.set] = acc.frags[r.set] || []).push(r.id);
+      if (!acc.items.includes(r.id)) acc.items.push(r.id); // có mảnh nào mặc được mảnh đó
       const s = SET_BY_ID[r.set];
       r.have = acc.frags[r.set].length; r.total = s.items.length;
       if (r.have === r.total) { acc.sets.push(s.id); s.items.forEach(([id]) => { if (!acc.items.includes(id)) acc.items.push(id); }); acc.coins += SET_BONUS; r.complete = true; }
@@ -39,7 +40,7 @@ function openBox(acc, box) {
 /* ---------- Hộp quà ---------- */
 function openShop() { renderShop(); show('shop'); }
 function renderShop() {
-  $('shopCoins').textContent = me.coins;
+  $('shopCoins').textContent = me.coins; renderEggs();
   $('boxes').innerHTML = BOXES.map(b => {
     const can = me.coins >= b.cost; const odds = Object.entries(b.odds).filter(([, v]) => v > 0).map(([k, v]) => `<span style="color:${RAR[k].col}">${RAR[k].n} ${Math.round(v * 100)}%</span>`).join(' · ');
     return `<div class="boxcard" style="--bc:${b.color}"><div class="boxic">${b.icon}</div><h3>${b.name}</h3><p><b>${b.rolls} món quà</b> · ${Math.round(b.frag * 100)}% có mảnh ghép bộ</p><p class="odds">${odds}</p>
@@ -61,14 +62,13 @@ function doOpen(box) {
       if (r.dup) tag = `<span class="tag dup">Đã có · +${r.refund} 🪙</span>`;
       else if (r.type === 'frag') tag = r.complete ? `<span class="tag done">🎊 HOÀN THÀNH BỘ! +${SET_BONUS} 🪙</span>` : `<span class="tag frag">🧩 Mảnh ${r.have}/${r.total} · ${esc(SET_BY_ID[r.set].name)}</span>`;
       else tag = `<span class="tag new">MỚI!</span>`;
-      const locked = r.type === 'frag' && !r.complete && !r.dup;
-      return `<div class="prize" style="--rc:${RAR[it.r].col}"><div class="thumb ${mode} ${locked ? 'frag' : ''}">${pv}</div><b>${esc(it.name)}</b><small style="color:${RAR[it.r].col}">${it.cat === 'char' ? 'Nhân vật · ' : ''}${RAR[it.r].n}</small>${tag}${!r.dup && !locked && r.type === 'item' ? `<button class="mini" data-wear="${r.id}">👗 Mặc thử</button>` : ''}</div>`;
+      return `<div class="prize" style="--rc:${RAR[it.r].col}"><div class="thumb ${mode}">${pv}</div><b>${esc(it.name)}</b><small style="color:${RAR[it.r].col}">${it.cat === 'char' ? 'Nhân vật · ' : ''}${RAR[it.r].n}</small>${tag}${!r.dup ? `<button class="mini" data-wear="${r.id}">👗 Mặc thử</button>` : ''}</div>`;
     }).join('');
     const done = res.filter(r => r.complete).map(r => SET_BY_ID[r.set]);
     modal(`<h2>${box.icon} Quà của bé!</h2><div class="prizes">${cards}</div>
-      ${done.map(s => `<p class="earn">${s.icon} Bé đã mở khóa trọn bộ <b>${esc(s.name)}</b>! Vào Bộ sưu tập để mặc cả bộ nhé.</p>`).join('')}
+      ${done.map(s => `<p class="earn">${s.icon} Bé đã mở khóa trọn bộ <b>${esc(s.name)}</b>! Mặc đủ cả bộ để mở hết sức mạnh ẩn nhé!</p>`).join('')}
       <div class="row center">${me.coins >= box.cost ? `<button class="btn gold" id="mMore">Mở tiếp (${box.cost} 🪙)</button>` : ''}<button class="btn" id="mWard">👗 Tủ đồ</button><button class="btn ghost" id="mClose">Đóng</button></div>`);
-    $('modal').querySelectorAll('[data-wear]').forEach(b => b.onclick = () => { const id = b.dataset.wear, it = IT[id]; me.outfit = equip(Object.assign({}, me.outfit, { [it.cat]: undefined }), id); if (it.cat === 'top' || it.cat === 'bottom') delete me.outfit.dress; save(); renderHeader(); closeModal(); wTab = it.cat === 'blush' || it.cat === 'lips' || it.cat === 'eyeshadow' || it.cat === 'sticker' ? 'makeup' : it.cat; openWardrobe(); });
+    $('modal').querySelectorAll('[data-wear]').forEach(b => b.onclick = () => { const id = b.dataset.wear, it = IT[id]; me.outfit = equip(Object.assign({}, me.outfit, { [it.cat]: undefined }), id); if (it.cat === 'top' || it.cat === 'bottom') delete me.outfit.dress; checkSetFx(); save(); renderHeader(); closeModal(); wTab = it.cat === 'blush' || it.cat === 'lips' || it.cat === 'eyeshadow' || it.cat === 'sticker' ? 'makeup' : it.cat; openWardrobe(); });
     if ($('mMore')) $('mMore').onclick = () => doOpen(box);
     $('mWard').onclick = () => { closeModal(); openWardrobe(); };
     $('mClose').onclick = () => { closeModal(); renderShop(); };

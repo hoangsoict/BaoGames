@@ -8,8 +8,10 @@ document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i
 $('soundBtn').onclick = () => { soundOn = !soundOn; try { localStorage.setItem('bvht_sound', soundOn ? '1' : '0'); } catch (e) { } renderHeader(); };
 $('logoutBtn').onclick = logout;
 $('homeBtn').onclick = () => { renderHome(); show('home'); };
-$('btnWard').onclick = openWardrobe; $('btnLB').onclick = openLB;
-document.querySelectorAll('[data-install]').forEach(b => b.onclick = showInstall); $('btnShop').onclick = openShop; $('btnCol').onclick = openCollection;
+$('btnWard').onclick = openWardrobe; $('btnSet').onclick = openSettings; $('btnLB').onclick = openLB;
+document.querySelectorAll('[data-install]').forEach(b => b.onclick = showInstall); $('btnShop').onclick = openShop; $('btnPets').onclick = openPets; $('btnAdv').onclick = openAdventure;
+$('bBack').onclick = () => { if (!bt || bt.B.over || confirm('Bỏ chạy khỏi trận này? Xu và kinh nghiệm đã kiếm vẫn được giữ.')) openAdventure(); };
+$('bSkill').onclick = useSkill; $('btnCol').onclick = openCollection;
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { renderHome(); show('home'); });
 $('gameBack').onclick = () => { renderHome(); show('home'); };
 $('coinPill').onclick = () => me && openShop();

@@ -7,17 +7,18 @@ Thêm file mới → thêm tên vào danh sách tương ứng.
 import pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
-FEATURES = ['auth', 'home', 'game', 'wardrobe', 'shop', 'leaderboard', 'collection', 'install']  # thứ tự màn hình
+FEATURES = ['auth', 'home', 'game', 'wardrobe', 'shop', 'leaderboard', 'collection', 'pets', 'battle', 'install']  # thứ tự màn hình
 
 JS = [
     'core/util.js', 'core/svg.js',
     'content/questions/_kit.js', 'content/questions/grade1.js', 'content/questions/grade2.js',
     'content/questions/grade3.js', 'content/questions/grade4.js', 'content/questions/grade5.js',
     'content/characters.js', 'content/items.js', 'content/sets.js', 'content/backgrounds.js',
-    'content/boxes.js', 'content/economy.js',
-    'avatar/catalog.js', 'avatar/body.js', 'avatar/head.js', 'avatar/clothes.js', 'avatar/accessories.js', 'avatar/render.js',
-    'core/cloud.js', 'core/store.js', 'core/fx.js', 'core/state.js',
+    'content/boxes.js', 'content/economy.js', 'content/stats.js', 'content/setbonus.js', 'content/pets.js', 'content/monsters.js',
+    'avatar/catalog.js', 'avatar/body.js', 'avatar/head.js', 'avatar/clothes.js', 'avatar/accessories.js', 'avatar/render.js', 'pet/parts.js', 'pet/render.js', 'battle/monster.js', 'battle/engine.js',
+    'core/cloud.js', 'core/store.js', 'core/fx.js', 'core/stats.js', 'core/state.js',
     *[f'features/{f}/{f}.js' for f in FEATURES],
+    'features/home/acts.js', 'features/pets/acts.js',
     'main.js',
 ]
 CSS = ['core/base.css', *[f'features/{f}/{f}.css' for f in FEATURES], 'core/overlay.css']

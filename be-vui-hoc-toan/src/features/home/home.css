@@ -3,6 +3,9 @@
 .avcard{text-align:center;position:sticky;top:10px}
 .avbox{width:100%;aspect-ratio:2/3;border-radius:22px;overflow:hidden;background:#eef5fb}
 .avbox svg{width:100%;height:100%;display:block}
+.avbox{position:relative}
+.homepet{all:unset;cursor:pointer;position:absolute;right:2%;bottom:2%;width:40%;aspect-ratio:1}
+.avbox .homepet svg{width:100%;height:100%}
 .stack{display:grid;gap:10px;margin-top:12px}
 .stats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .stats span{background:#f3f9ff;border-radius:12px;padding:2px 10px;font-weight:700;font-size:15px}
@@ -11,3 +14,90 @@
 .mode .ic{font-size:32px}
 .mode:active{transform:translateY(4px)}
 .earnbox{margin-top:14px;font-size:15px;color:#45506b;background:#fff8e1;border-radius:16px;padding:10px 14px}
+/* Thú cưng đi qua đi lại, nhún nhảy ở trang chủ */
+.homepet{animation:petwalk 9s ease-in-out infinite}
+.homepet svg{animation:hop 1.4s ease-in-out infinite;transform-origin:50% 100%}
+.homepet:active svg{animation:petjoy .5s}
+@keyframes petwalk{0%,100%{transform:translateX(0)}45%,55%{transform:translateX(-130%)}}
+@keyframes hop{0%,60%,100%{transform:translateY(0) scale(1,1)}70%{transform:translateY(0) scale(1.1,.88)}82%{transform:translateY(-14%) scale(.95,1.06)}92%{transform:translateY(0) scale(1.06,.94)}}
+@keyframes petjoy{50%{transform:translateY(-30%) rotate(15deg) scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.homepet,.homepet svg{animation:none}}
+/* ---------- Nhân vật trang chủ: hành động ngẫu nhiên (acts.js) ---------- */
+.homechar{position:absolute;inset:0;z-index:1;cursor:pointer}
+.homechar svg{width:100%;height:100%;display:block;transform-origin:50% 92%}
+/* Lúc rảnh đứng yên (chỉ chớp mắt); khi làm hành động mới đưa lên lớp riêng cho chuyển động mượt, không rung */
+.homechar[class*="act-"]{will-change:transform}.homechar[class*="act-"] svg{will-change:transform}
+.homechar .av-head{transform-box:view-box;transform-origin:100px 140px;transition:transform .6s}
+.av-closed,.av-happy,.av-mouth{opacity:0}
+.homechar .av-closed{animation:blink 4.6s infinite}
+.homepet{z-index:2}
+@keyframes hbreathe{0%,100%{transform:translateY(0)}50%{transform:translateY(1.2%)}}
+@keyframes blink{0%,94%,100%{opacity:0}95.5%,98%{opacity:1}}
+/* Bong bóng lời nói và biểu tượng bay */
+.bubble{position:absolute;left:50%;top:3%;z-index:3;transform:translateX(-50%) scale(0);background:#fff;border-radius:16px;padding:6px 12px;font-weight:800;font-size:15px;box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;transition:transform .25s;pointer-events:none}
+.bubble::after{content:'';position:absolute;left:50%;bottom:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0;margin-left:-8px}
+.bubble.show{transform:translateX(-50%) scale(1)}
+.bubble.go{pointer-events:auto;cursor:pointer;background:#fff4d6;box-shadow:0 0 0 3px var(--gold),0 4px 0 rgba(0,0,0,.12)}
+.floatemo{position:absolute;z-index:3;font-size:26px;pointer-events:none;animation:floatup 1.8s ease-out forwards}
+@keyframes floatup{0%{transform:translate(-50%,0) scale(.4);opacity:0}20%{opacity:1;transform:translate(-50%,-10px) scale(1.1)}100%{transform:translate(calc(-50% + 14px),-70px) scale(.9);opacity:0}}
+#topics.glow{animation:topicglow 1.6s ease-out}
+@keyframes topicglow{0%,60%{box-shadow:0 0 0 6px var(--gold);border-radius:20px}100%{box-shadow:none}}
+/* Đi lại: lớp ngoài di chuyển, lớp trong bước nhún và quay mặt */
+.act-walk{animation:walkpath 4.4s ease-in-out}
+.act-walk svg{animation:step .44s ease-in-out infinite,walkface 4.4s steps(1) forwards}
+@keyframes walkpath{0%{transform:none}45%,55%{transform:translateX(-22%)}100%{transform:none}}
+@keyframes step{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -3%;rotate:3deg}}
+@keyframes walkface{0%{scale:-1 1}50%{scale:1 1}}
+/* Xoay người */
+.act-spin svg{animation:spiny 1.3s ease-in-out 2}
+@keyframes spiny{to{transform:rotateY(360deg)}}
+/* Cười đùa */
+.act-laugh .av-happy,.act-laugh .av-mouth,.act-dance .av-happy,.act-pet .av-happy,.act-study .av-happy{opacity:1}
+.act-laugh .av-closed,.act-dance .av-closed,.act-pet .av-closed,.act-study .av-closed{animation:none}
+.act-laugh svg{animation:giggle .35s ease-in-out 8}
+.act-laugh .av-head{animation:headshake .35s ease-in-out infinite}
+@keyframes giggle{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5%) scale(1.02,.98)}}
+@keyframes headshake{0%,100%{rotate:-6deg}50%{rotate:6deg}}
+/* Nựng thú cưng */
+.act-pet{animation:topet 4.2s ease-in-out}
+.act-pet .av-head{rotate:12deg}
+@keyframes topet{0%,100%{transform:none}20%,80%{transform:translateX(14%) rotate(7deg)}}
+.homepet.petted,.homepet.pacting{animation-play-state:paused}
+.homepet.petted svg{animation:petjoy .55s ease-in-out infinite}
+/* Buồn ngủ: ngáp rồi gật gù */
+.act-sleep .av-closed{opacity:1;animation:none}
+.act-sleep .av-mouth{animation:yawn 1.4s ease-in-out}
+.act-sleep .av-head{animation:nod 2.2s ease-in-out infinite}
+.act-sleep svg{animation:hbreathe 3.4s ease-in-out infinite}
+@keyframes yawn{0%,100%{opacity:0}20%,70%{opacity:1}}
+@keyframes nod{0%,100%{rotate:6deg}50%{rotate:16deg}}
+/* Muốn học: nhảy háo hức */
+.act-study svg{animation:eager .6s ease-in-out 5}
+@keyframes eager{0%,100%{transform:translateY(0) scale(1,1)}15%{transform:translateY(0) scale(1.06,.92)}45%{transform:translateY(-8%) scale(.96,1.05)}75%{transform:translateY(0) scale(1.04,.96)}}
+/* Muốn đánh quái: thủ thế, tung cú đấm */
+.act-fight svg{animation:punch .7s ease-in-out 5}
+.act-fight .av-head{rotate:-4deg}
+@keyframes punch{0%,100%{transform:scale(1,.96) translateX(0)}30%{transform:scale(1.02,.94) translateX(-3%) rotate(-3deg)}55%{transform:scale(1,1) translateX(8%) rotate(6deg)}}
+/* Vẫy tay */
+.act-wave svg{animation:sway 1s ease-in-out 3}
+.act-wave .av-head{animation:headshake 1s ease-in-out 3}
+@keyframes sway{0%,100%{rotate:-4deg}50%{rotate:4deg}}
+/* Nhảy múa */
+.act-dance svg{animation:dance .8s ease-in-out 5}
+@keyframes dance{0%,100%{transform:rotate(-8deg) translateY(0)}25%{transform:rotate(0) translateY(-6%)}50%{transform:rotate(8deg) translateY(0)}75%{transform:rotate(0) translateY(-6%)}}
+/* Suy nghĩ */
+.act-think .av-head{rotate:-12deg}
+@media (prefers-reduced-motion:reduce){.homechar svg,.homechar .av-head,.homechar .av-closed{animation:none!important}}
+/* Khung chỉ số của bé ở góc phải trang chủ */
+.homehead{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:16px;align-items:start}
+.mystats{background:#f6f9ff;border:3px solid #dfe9ff;border-radius:20px;padding:10px 14px}
+.mystats h3{margin:0 0 4px}
+.mslv{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px}
+.mslv small{color:#7a7f99;font-weight:700}
+.mystats .bar{height:10px}
+.msgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:8px;font-size:15px}
+.msgrid div{display:flex;justify-content:space-between;background:#fff;border-radius:10px;padding:2px 8px;cursor:help}
+.msline{display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.3;margin:8px 0 0;background:#fff;border-radius:12px;padding:4px 8px}
+.msline svg{width:40px;height:40px;flex:none}
+.msline.set{background:#fff7e0}
+@media (max-width:1000px){.homehead{grid-template-columns:1fr}}

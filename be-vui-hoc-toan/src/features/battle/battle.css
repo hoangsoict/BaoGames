@@ -1,0 +1,99 @@
+/* BATTLE */
+/* Màn đánh: vừa một màn hình. Chiều cao khung đặt bằng JS (fitBattle). Câu hỏi cuộn riêng nếu quá dài. */
+#battle.fighting #advFight{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin-top:8px;min-height:440px}
+#advFight .topbar .btn{font-size:16px;padding:5px 12px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+#bTitle{flex:1;text-align:center;font-size:18px}
+.arena{flex:0 0 auto;height:clamp(170px,40%,340px);display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:6px;background:linear-gradient(#e8f6ff,#fdf6e3);border-radius:22px;padding:30px 10px 8px}
+.vs{align-self:center;font-weight:800;font-size:24px;color:#c0c6d8}
+.fighter{position:relative;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;min-width:0}
+.fpic{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:flex-end}
+.fav{height:100%;width:auto;aspect-ratio:2/3;max-width:70%}
+.fmon{height:100%;width:auto;aspect-ratio:1;max-width:100%}
+.fpet{position:absolute;left:58%;bottom:0;height:44%;width:auto;aspect-ratio:1}
+#bMonName{font-size:14px;line-height:1.15;margin-top:2px}
+.blog{position:absolute;left:50%;top:5px;transform:translateX(-50%);z-index:8;background:rgba(255,255,255,.9);border-radius:12px;padding:1px 10px;font-weight:800;font-size:15px;max-width:94%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blog:empty{display:none}
+.bq{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+#advFight .q-text{font-size:19px;margin:2px 0}
+#advFight .q-big{font-size:38px;margin:2px 0}
+#advFight .q-big.long{font-size:28px}
+#advFight .visual{font-size:24px;margin:2px auto;gap:4px}
+#advFight .visual .op{font-size:26px}
+#advFight .visual svg{max-height:110px;width:auto}
+#advFight .choices{margin-top:8px;gap:10px}
+#advFight .choice{font-size:30px;padding:6px 4px;border-radius:18px;border-width:3px}
+#advFight .choices.text .choice{font-size:18px;padding:8px 6px}
+#advFight .hint{font-size:15px;min-height:20px;margin-top:2px}
+@media (min-width:900px) and (min-aspect-ratio:4/3){
+  #battle.fighting #advFight{display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:16px}
+  #advFight .topbar{grid-column:1/-1}
+  .arena{height:auto;min-height:0}
+}
+@media (max-width:640px){.arena{grid-template-columns:1fr 1fr;height:clamp(150px,36%,260px)}.vs{display:none}.hpbar span{font-size:11px}#advFight .topbar .btn{font-size:14px;padding:4px 10px}#bTitle{font-size:15px}}
+
+#advFight{display:none}
+#battle.fighting #advPick{display:none}
+.advstats{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.advstats span{background:#f3f6fb;border-radius:10px;padding:2px 10px;font-weight:800}
+.advdots{display:flex;gap:4px;margin-top:6px;font-size:15px}
+.advdots i{font-style:normal;opacity:.35}.advdots i.on{opacity:1}
+.monlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:10px 0}
+.moncard{border:3px solid #d9ecfa;border-radius:18px;padding:6px;text-align:center;background:#fff}
+.moncard.boss{border-color:var(--gold);background:#fffaf0}
+.moncard.lock{opacity:.5}
+.moncard svg{width:100%;max-width:110px}
+.moncard small{display:block;font-weight:700;color:#5c6380}
+.moncard .btn{font-size:16px;padding:6px 14px;margin-top:4px}
+.fav svg,.fmon svg,.fpet svg{width:100%;height:100%;display:block}
+.hpbar{position:relative;height:18px;background:#ffe3ea;border-radius:99px;overflow:hidden;margin-top:6px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#2ec27e,#80ed99);transition:width .4s}
+.hpbar.enemy i{background:linear-gradient(90deg,#ef476f,#ff8fab)}
+.hpbar.mp{background:#e3ecff;height:14px}.hpbar.mp i{background:linear-gradient(90deg,#4cc9f0,#7b61ff)}
+.hpbar span{position:absolute;inset:0;font-size:12px;font-weight:800;line-height:18px;color:#2b2d42}
+.hpbar.mp span{line-height:14px;font-size:11px}
+/* Đứng yên: thở, nhún, lắc lư (lớp trong), hành động gắn vào lớp ngoài để không đè nhau */
+.fav svg{animation:breathe 2.2s ease-in-out infinite;transform-origin:50% 100%}
+.fpet>svg{animation:hop 1.6s ease-in-out infinite;transform-origin:50% 100%}
+.fmon svg{animation:wobble 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.02,.98)}}
+@keyframes hop{0%,60%,100%{transform:translateY(0) scale(1,1)}70%{transform:translateY(0) scale(1.1,.88)}82%{transform:translateY(-14%) scale(.95,1.06)}92%{transform:translateY(0) scale(1.06,.94)}}
+@keyframes wobble{0%,100%{transform:rotate(-3deg) scale(1,1)}50%{transform:rotate(3deg) scale(1.03,.97)}}
+/* Hành động */
+.lunge{animation:lunge .42s ease-in-out}
+@keyframes lunge{30%{transform:translateX(-12%) rotate(-6deg)}55%{transform:translateX(38%) rotate(8deg)}100%{transform:none}}
+.mlunge{animation:mlunge .45s ease-in-out}
+@keyframes mlunge{30%{transform:translateX(10%) scale(1.05)}55%{transform:translateX(-40%) scale(1.15)}100%{transform:none}}
+.petjump{animation:petjump .5s ease-in-out}
+@keyframes petjump{40%{transform:translate(60%,-40%) scale(1.25) rotate(10deg)}100%{transform:none}}
+.hurt{animation:hurt .45s ease-out}
+@keyframes hurt{0%{filter:brightness(3) saturate(0)}20%{transform:translateX(14%) rotate(8deg)}45%{transform:translateX(-6%) rotate(-4deg);filter:none}70%{transform:translateX(3%)}100%{transform:none}}
+.phurt{animation:phurt .45s ease-out}
+@keyframes phurt{0%{filter:drop-shadow(0 0 0 #f00) sepia(1) saturate(6) hue-rotate(-30deg)}20%{transform:translateX(-14%) rotate(-8deg)}45%{transform:translateX(6%) rotate(4deg);filter:none}100%{transform:none}}
+.dodge{animation:dodge .5s ease-in-out}
+@keyframes dodge{40%{transform:translate(-30%,-18%) rotate(-12deg)}100%{transform:none}}
+.healglow{animation:healglow .6s ease-out}
+@keyframes healglow{0%,100%{filter:none}40%{filter:drop-shadow(0 0 12px #2ec27e) brightness(1.2)}}
+.frozen{filter:hue-rotate(180deg) saturate(.6) brightness(1.2) drop-shadow(0 0 8px #90e0ef)}
+.dizzy{animation:dizzy .6s ease-in-out}
+@keyframes dizzy{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.dead{animation:die .9s ease-in forwards}
+@keyframes die{30%{transform:scale(1.2) rotate(-10deg);filter:brightness(3)}100%{transform:scale(0) rotate(360deg);opacity:0}}
+.faint{animation:faint .8s ease-in forwards}
+@keyframes faint{100%{transform:rotate(-80deg) translate(-10%,20%);filter:grayscale(1);opacity:.7}}
+.glowup{animation:glowup .8s ease-out}
+@keyframes glowup{0%{filter:brightness(1)}50%{filter:brightness(2) drop-shadow(0 0 16px #ffd166)}100%{filter:none}}
+/* Vật bay và chữ hoạt hình */
+.arena{position:relative;overflow:hidden}
+.proj{position:absolute;left:0;top:0;font-size:34px;margin:-20px 0 0 -20px;pointer-events:none;z-index:6}
+.proj.big{font-size:60px;margin:-34px 0 0 -34px}
+.burst{position:absolute;left:50%;top:30%;z-index:7;pointer-events:none;font-weight:900;font-size:30px;color:#fff;background:#ff5d3a;padding:2px 12px;clip-path:polygon(0 20%,12% 0,30% 15%,50% 0,68% 14%,88% 0,100% 22%,90% 50%,100% 78%,86% 100%,66% 86%,50% 100%,32% 86%,12% 100%,0 78%,10% 50%);animation:burst .7s ease-out forwards;white-space:nowrap}
+.burst.crit{background:#f4a100;font-size:36px}.burst.ow{background:#7b61ff}
+@keyframes burst{0%{transform:translate(-50%,0) scale(.2) rotate(-12deg)}30%{transform:translate(-50%,0) scale(1.15) rotate(6deg)}70%{opacity:1}100%{transform:translate(-50%,-20px) scale(1) rotate(0);opacity:0}}
+.fx{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:46px;pointer-events:none;z-index:6;animation:fxpop .8s ease-out forwards}
+@keyframes fxpop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}30%{transform:translate(-50%,-50%) scale(1.2);opacity:1}100%{transform:translate(-50%,-90%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fav svg,.fpet>svg,.fmon svg{animation:none}}
+.dmgpop{position:absolute;left:50%;top:10%;transform:translateX(-50%);font-weight:800;font-size:28px;color:#ef476f;text-shadow:0 2px 0 #fff;pointer-events:none;animation:dmgup 1s ease-out forwards;white-space:nowrap;z-index:5}
+.dmgpop.good{color:#2ec27e}.dmgpop.mp{color:#4361ee;top:30%}
+.burst.mp{background:#4361ee}.dmgpop.crit{color:#f4a100;font-size:36px}
+@keyframes dmgup{to{transform:translate(-50%,-50px);opacity:0}}
+.choice.gone{visibility:hidden}
