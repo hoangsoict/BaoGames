@@ -35,3 +35,10 @@ p{font-size:18px;margin:6px 0}
 .seg button{all:unset;cursor:pointer;padding:8px 16px;border-radius:14px;background:#eef5fb;font-weight:800;font-size:18px;border:3px solid transparent;text-align:center}
 .seg button small{display:block;font-size:13px;font-weight:600;color:#6b7280}
 .seg button.on{background:#fff4d6;border-color:var(--yellow)}
+
+/* màn hình chờ khi tải lại trang lúc đang đăng nhập */
+#boot{display:none;text-align:center;padding:90px 0;font-size:22px;color:#45506b}
+#boot .mascot{font-size:72px;animation:bootBob 1s ease-in-out infinite alternate}
+@keyframes bootBob{to{transform:translateY(-12px)}}
+body.booting #boot{display:block}
+body.booting .screen{display:none!important}

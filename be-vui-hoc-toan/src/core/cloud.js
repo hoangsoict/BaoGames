@@ -16,12 +16,13 @@ const Cloud = {
     } catch (e) { return { ok: false, status: 0, data: {} }; }
     finally { clearTimeout(t); }
   },
-  async init() {
+  prepare() {
     if (!/^https?:$/.test(location.protocol)) return false;
     this.loadTokens();
     try { this.pin = sessionStorage.getItem('bvht_pin'); } catch (e) { }
-    const r = await this.call('GET', 'ping'); this.on = !!(r.ok && r.data.ok); return this.on;
+    return true;
   },
+  async ping() { const r = await this.call('GET', 'ping'); return !!(r.ok && r.data.ok); },
   keep(r) { if (r.ok && r.data.token) { this.tokens[r.data.acc.key] = r.data.token; this.saveTokens(); } return r; },
   async register(name, pw, acc) { return this.keep(await this.call('POST', 'register', { name, pw, acc })); },
   async login(name, pw) { return this.keep(await this.call('POST', 'login', { name, pw })); },

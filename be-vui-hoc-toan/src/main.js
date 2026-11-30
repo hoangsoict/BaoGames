@@ -21,10 +21,10 @@ document.addEventListener('keydown', e => {
 
 (async () => {
   const cur = getCur();
+  if (cur) document.body.classList.add('booting'); // đang vào lại: hiện màn hình chờ, không hiện form đăng nhập
   renderAuth(); authTab('login'); show('auth');
-  if (cur) $('authMsg').textContent = '⏳ Đang vào lại tài khoản...';
-  await Store.init();
-  $('authMsg').textContent = '';
+  await Store.init(cur);
+  document.body.classList.remove('booting');
   if (!me && cur && Store.cache[cur]) login(Store.cache[cur]);
   else if (!me) { renderAuth(); authTab(Store.list().length ? 'login' : 'reg'); }
 })();

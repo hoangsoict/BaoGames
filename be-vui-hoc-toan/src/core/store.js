@@ -5,8 +5,8 @@ const LEGACY_LS = 'beVuiHocToan_v2'; // bản cũ từng lưu tiến độ trên
 const Store = {
   cache: {}, db: null, uid: null, mode: 'connecting', canWrite: true, timers: {}, writing: {}, pending: {}, dirty: new Set(), warned: false,
   ready() { return this.mode === 'cloud' || this.mode === 'server'; },
-  async init() {
-    try { if (window.claude && window.claude.use) await this.initCloud(); else await this.initServer(); } catch (e) { this.db = null; }
+  async init(cur) {
+    try { if (window.claude && window.claude.use) await this.initCloud(); else await this.initServer(cur); } catch (e) { this.db = null; }
     if (!this.ready()) this.mode = 'off';
   },
   async initCloud() {
@@ -18,11 +18,18 @@ const Store = {
     snap.docs.forEach(d => { if (d.exists && d.id.startsWith('acc_')) this.cache[d.id.slice(4)] = JSON.parse(JSON.stringify(d.data())); });
     LB.start(db, id, user);
   },
-  async initServer() {
-    if (!(await Cloud.init())) return;
-    this.mode = 'server'; LB.startServer();
-    const keys = Object.keys(Cloud.tokens), res = await Promise.all(keys.map(k => Cloud.load(k)));
-    res.forEach((r, i) => { if (r.ok) this.cache[keys[i]] = r.data.acc; else if (r.status === 401 || r.status === 404) Cloud.forget(keys[i]); });
+  async initServer(cur) {
+    if (!Cloud.prepare()) return;
+    // tải song song mọi tài khoản đã đăng nhập trên máy; bé đang chơi (cur) có là vào ngay, không cần chờ ping hay các bạn khác
+    const keys = Object.keys(Cloud.tokens), loads = keys.map(k => Cloud.load(k)), i = keys.indexOf(cur);
+    const first = i >= 0 ? await loads[i] : null;
+    if (first && first.ok) this.cache[cur] = first.data.acc;
+    else if (!(await Cloud.ping())) return;
+    Cloud.on = true; this.mode = 'server'; LB.startServer();
+    Promise.all(loads).then(res => {
+      res.forEach((r, j) => { const k = keys[j]; if (r.ok) { if (!(me && me.key === k)) this.cache[k] = r.data.acc; } else if (r.status === 401 || r.status === 404) Cloud.forget(k); });
+      if (!me) renderAuth();
+    });
   },
   legacy(key) { try { return (JSON.parse(localStorage.getItem(LEGACY_LS) || '{}') || {})[key] || null; } catch (e) { return null; } },
   dropLegacy(key) {
