@@ -20,9 +20,11 @@ document.addEventListener('keydown', e => {
 });
 
 (async () => {
+  const cur = getCur();
   renderAuth(); authTab('login'); show('auth');
+  if (cur) $('authMsg').textContent = '⏳ Đang vào lại tài khoản...';
   await Store.init();
-  let cur = null; try { cur = sessionStorage.getItem('bvht_cur'); } catch (e) { }
+  $('authMsg').textContent = '';
   if (!me && cur && Store.cache[cur]) login(Store.cache[cur]);
   else if (!me) { renderAuth(); authTab(Store.list().length ? 'login' : 'reg'); }
 })();

@@ -78,7 +78,11 @@ function dailyGift() {
 }
 function login(acc) {
   me = ensureStats(acc); $('lgPw').value = ''; $('rgPw').value = ''; $('rgPw2').value = '';
-  try { sessionStorage.setItem('bvht_cur', acc.key); } catch (e) { }
+  setCur(acc.key);
   renderHeader(); renderHome(); show('home');
 }
-function logout() { me = null; try { sessionStorage.removeItem('bvht_cur'); } catch (e) { } renderAuth(); authTab('login'); show('auth'); }
+function logout() { me = null; setCur(null); renderAuth(); authTab('login'); show('auth'); }
+/* Bé đang đăng nhập (chỉ là tên tài khoản, không phải tiến độ): giữ trong localStorage để tải lại trang,
+   đóng tab hay mở lại từ màn hình chính vẫn vào thẳng, tới khi bấm Đăng xuất. */
+function getCur() { try { return localStorage.getItem('bvht_cur') || sessionStorage.getItem('bvht_cur'); } catch (e) { return null; } }
+function setCur(k) { try { if (k) localStorage.setItem('bvht_cur', k); else localStorage.removeItem('bvht_cur'); sessionStorage.removeItem('bvht_cur'); } catch (e) { } }
