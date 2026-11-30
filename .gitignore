@@ -9,3 +9,4 @@ dist/
 .env
 .env.local
 .vercel/
+be-vui-hoc-toan/local-test.html

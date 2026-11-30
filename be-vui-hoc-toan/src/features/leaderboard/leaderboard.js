@@ -30,7 +30,7 @@ const LB = {
   mergeServer() { // bản trên máy luôn mới nhất cho các bé trong nhà
     const local = Store.list().filter(a => Cloud.tokens[a.key]).map(a => ensureStats(a)), keys = new Set(local.map(a => a.key));
     const rows = this.serverRows.filter(p => p && !keys.has(p.key)).map(p => this.row('remote', p.key, p));
-    for (const a of local) if (a.lbShow) rows.push(this.row('local', a.key, { name: a.name, grade: a.grade, correct: a.stats.correct, earned: a.stats.earned, sets: a.sets.length, items: a.items.length, week: a.stats.week, weekCorrect: a.stats.weekCorrect, outfit: a.outfit }));
+    for (const a of local) if (a.lbShow) rows.push(this.row('local', a.key, { name: a.name, grade: a.grade, correct: a.stats.correct, earned: a.stats.earned, sets: a.sets.length, items: a.items.length, week: a.stats.week, weekCorrect: a.stats.weekCorrect, weekEarned: a.stats.weekEarned, outfit: a.outfit }));
     this.rows = rows;
   },
   async askPin() {
@@ -42,7 +42,7 @@ const LB = {
   row(owner, k, p) {
     return { owner, key: String(k), name: String(p.name || '').slice(0, 16) || 'Bạn nhỏ', grade: Math.min(5, Math.max(1, Math.round(+p.grade) || 1)),
       correct: Math.max(0, +p.correct || 0), earned: Math.max(0, +p.earned || 0), sets: Math.max(0, +p.sets || 0), items: Math.max(0, +p.items || 0),
-      week: String(p.week || ''), weekCorrect: Math.max(0, +p.weekCorrect || 0), outfit: sanitizeOutfit(p.outfit) };
+      week: String(p.week || ''), weekCorrect: Math.max(0, +p.weekCorrect || 0), weekEarned: Math.max(0, +p.weekEarned || 0), outfit: sanitizeOutfit(p.outfit) };
   },
   flatten(snap) {
     const out = [];
@@ -66,7 +66,7 @@ const LB = {
     const players = {};
     for (const a of Store.list()) {
       ensureStats(a); if (!a.lbShow) continue;
-      players[a.key] = { name: a.name, grade: a.grade, correct: a.stats.correct, earned: a.stats.earned, sets: a.sets.length, items: a.items.length, week: a.stats.week, weekCorrect: a.stats.weekCorrect, outfit: a.outfit };
+      players[a.key] = { name: a.name, grade: a.grade, correct: a.stats.correct, earned: a.stats.earned, sets: a.sets.length, items: a.items.length, week: a.stats.week, weekCorrect: a.stats.weekCorrect, weekEarned: a.stats.weekEarned, outfit: a.outfit };
     }
     try { await this.db.doc('leaderboard/' + this.uid).set({ players }); }
     catch (e) {
@@ -89,14 +89,14 @@ const LB = {
       await ref.set({ players: pl }); toast('Đã gỡ khỏi bảng xếp hạng.');
     } catch (e) { toast('Chưa gỡ được, thử lại sau nhé.'); }
   },
-  metric(r, tab) { return tab === 'week' ? (r.week === weekKey() ? r.weekCorrect : 0) : tab === 'correct' ? r.correct : tab === 'earned' ? r.earned : r.sets * 1000 + r.items; },
+  metric(r, tab) { return tab === 'week' ? (r.week === weekKey() ? r.weekEarned : 0) : tab === 'correct' ? r.correct : tab === 'earned' ? r.earned : r.sets * 1000 + r.items; },
   sorted(tab, grade) {
     return this.rows.filter(r => !grade || r.grade === grade).map(r => ({ r, v: this.metric(r, tab) })).filter(x => x.v > 0)
       .sort((a, b) => b.v - a.v || a.r.name.localeCompare(b.r.name));
   },
   rankOf(key, tab) { const i = this.sorted(tab, 0).findIndex(x => x.r.owner === this.uid && x.r.key === key); return i >= 0 ? i + 1 : 0; },
 };
-const LBTABS = [['week', '📅', 'Tuần này', 'câu đúng'], ['correct', '✅', 'Tổng câu đúng', 'câu đúng'], ['earned', '🪙', 'Xu kiếm được', 'xu'], ['collect', '🧩', 'Sưu tập', '']];
+const LBTABS = [['week', '📅', 'Tuần này', 'xu'], ['correct', '✅', 'Tổng câu đúng', 'câu đúng'], ['earned', '🪙', 'Xu kiếm được', 'xu'], ['collect', '🧩', 'Sưu tập', '']];
 let lbTab = 'week', lbGrade = 0;
 function openLB() { renderLB(); show('leader'); }
 function refreshLB() {

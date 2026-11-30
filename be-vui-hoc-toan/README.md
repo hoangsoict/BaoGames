@@ -36,6 +36,14 @@ node tools/inventory.js    # xem nội dung đang có
 ## Thêm nội dung
 Xem bảng "Ở đâu" trong `CLAUDE.md`.
 
+## Chạy thử trên máy với dữ liệu thật
+Cần Node 20+ và file `.env.local` (SUPABASE_URL, SUPABASE_SECRET_KEY). Lần đầu chạy `npm install`, sau đó:
+```
+node tools/serve.js
+```
+rồi mở http://localhost:3000. Script tự build lại và chạy các API trong `api/` giống Vercel. Mọi thay đổi ghi thẳng vào database thật.
+Muốn thử với dữ liệu giả thì dùng `local-test.html`.
+
 ## Deploy lên Vercel + Supabase
 Cấu trúc giống repo `nhakhoathanhbinh`: trang tĩnh + API serverless, khóa Supabase chỉ nằm trên server.
 ```
