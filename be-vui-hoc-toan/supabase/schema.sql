@@ -15,3 +15,7 @@ create index if not exists bvht_accounts_lb_idx on public.bvht_accounts (lb_hidd
 -- Bật RLS và KHÔNG tạo policy nào: chỉ server (khóa secret trên Vercel) đọc/ghi được,
 -- khóa publishable/anon ở trình duyệt không chạm được vào bảng.
 alter table public.bvht_accounts enable row level security;
+
+-- Project Supabase mới không tự cấp quyền Data API cho bảng tạo bằng SQL:
+-- chỉ cấp cho service_role (khóa secret trên Vercel). Không cấp cho anon/authenticated.
+grant select, insert, update, delete on table public.bvht_accounts to service_role;
