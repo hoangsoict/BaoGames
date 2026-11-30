@@ -10,6 +10,7 @@ function ensureStats(a) {
   a.items = a.items || []; a.frags = a.frags || {}; a.sets = a.sets || []; a.fxSeen = a.fxSeen || [];
   a.pets = a.pets || {}; a.pets.owned = a.pets.owned || {}; a.pets.candy = a.pets.candy || 0; if (!a.pets.owned[a.pets.active]) a.pets.active = null;
   a.adv = a.adv || {};
+  if (a.admin) { a.coins = INF_COINS; a.lbShow = false; } // tài khoản admin: xu vô hạn, luôn ẩn khỏi bảng xếp hạng
   for (const sid in a.frags) (a.frags[sid] || []).forEach(id => { if (IT[id] && !a.items.includes(id)) a.items.push(id); });
   a.grade = Math.min(5, Math.max(1, +a.grade || 1));
   if (!(a.playGrade >= a.grade && a.playGrade <= 5)) a.playGrade = a.grade; // lớp đang luyện, không thấp hơn lớp của tài khoản
@@ -20,7 +21,10 @@ function addCoins(n) { ensureStats(me); me.coins += n; me.stats.earned += n; me.
 /* ---------- Trạng thái ---------- */
 let me = null; // tài khoản đang đăng nhập
 let game = null;
-const save = () => { if (me) Store.save(me); };
+const save = () => { if (me) { if (me.admin) { me.coins = INF_COINS; me.lbShow = false; } Store.save(me); } };
+const coinText = a => a.admin ? '∞' : a.coins;
+// Chủ game: nhập PIN qua #admin (Vercel/serve.js), là chủ artifact (claude.ai), hoặc đang dùng tài khoản admin
+const isAdmin = () => !!(me && me.admin) || (typeof LB !== 'undefined' && LB.isOwner);
 const lvlOf = a => levelInfo(a.stats.correct).lv;
 
 function show(id) {
@@ -34,7 +38,7 @@ function renderHeader() {
   $('hdrName').textContent = me.name;
   const L = levelInfo(me.stats.correct);
   $('hdrLvl').innerHTML = `Cấp ${L.lv}<i class="xpbar" title="${L.need ? `${L.cur}/${L.need} kinh nghiệm` : 'Cấp tối đa!'}"><b style="width:${L.need ? L.cur / L.need * 100 : 100}%"></b></i>`;
-  $('coins').textContent = me.coins;
+  $('coins').textContent = coinText(me); $('adminPill').hidden = !isAdmin();
   $('soundBtn').textContent = soundOn ? '🔊' : '🔇';
 }
 function renderStorageNote() {

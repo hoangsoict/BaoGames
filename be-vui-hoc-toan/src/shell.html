@@ -14,10 +14,14 @@
 <canvas id="fx"></canvas>
 <div class="wrap">
   <header>
-    <button class="logo" id="homeBtn" aria-label="Về trang chủ">🦉 Bé Vui <span>Học Toán</span></button>
+    <div class="hdr-left">
+      <button class="logo" id="homeBtn" aria-label="Về trang chủ">🦉 Bé Vui <span>Học Toán</span></button>
+      <button class="pill lbpill" id="btnLB" title="Bảng xếp hạng">🏆 <span>Xếp hạng</span></button>
+    </div>
     <div class="hdr-right">
       <div class="pill"><span class="face" id="hdrFace"></span><b id="hdrName"></b><small id="hdrLvl"></small></div>
-      <button class="pill" id="coinPill" title="Xu của bé, bấm để mở hộp quà">🪙 <b id="coins">0</b></button>
+      <button class="pill" id="coinPill" title="Xu của bé, bấm để mở hộp quà">🪙 <b id="coins">0</b> 🎁</button>
+      <button class="pill" id="adminPill" title="Chủ game: cài đặt thử nghiệm" hidden>🛠️</button>
       <button class="pill" id="soundBtn" aria-label="Bật/tắt âm thanh">🔊</button>
       <button class="pill" id="logoutBtn" title="Đăng xuất">🚪</button>
     </div>

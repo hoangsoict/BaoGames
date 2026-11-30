@@ -101,3 +101,14 @@
 .msline svg{width:40px;height:40px;flex:none}
 .msline.set{background:#fff7e0}
 @media (max-width:1000px){.homehead{grid-template-columns:1fr}}
+/* Nút Phiêu lưu đánh quái dưới khung chỉ số */
+.homeside{display:flex;flex-direction:column;gap:12px}
+.advbtn{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#e63946,#ff7a59);color:#fff;border-radius:20px;padding:10px 16px;box-shadow:0 6px 0 #a4161a;transition:transform .1s}
+.advbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #a4161a}
+.advbtn b{display:block;font-size:20px;line-height:1.15}
+.advbtn small{display:block;font-size:14px;opacity:.9;font-weight:700}
+.advic{font-size:40px;line-height:1;animation:swords 1.8s ease-in-out infinite}
+@keyframes swords{0%,70%,100%{transform:rotate(0) scale(1)}80%{transform:rotate(-18deg) scale(1.15)}90%{transform:rotate(12deg) scale(1.1)}}
+@media (prefers-reduced-motion:reduce){.advic{animation:none}}
+.adminbox{margin:12px 0;padding:10px 14px;border:3px dashed #f4a100;border-radius:18px;background:#fffaf0;text-align:center}
+.adminbox h3{margin:0}

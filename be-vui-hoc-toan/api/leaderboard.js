@@ -6,7 +6,7 @@ module.exports = api(['GET'], async (req, res) => {
   const rows = [];
   for (const r of data || []) {
     const a = r.data || {}, s = a.stats || {};
-    if (a.lbShow === false) continue;
+    if (a.lbShow === false || a.admin) continue; // tài khoản admin không bao giờ lên bảng xếp hạng
     rows.push({ key: r.key, name: r.name, grade: a.grade, correct: s.correct, earned: s.earned, sets: (a.sets || []).length, items: (a.items || []).length,
       week: s.week, weekCorrect: s.weekCorrect, weekEarned: s.weekEarned, outfit: a.outfit });
   }

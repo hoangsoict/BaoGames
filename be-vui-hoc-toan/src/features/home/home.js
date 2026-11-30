@@ -26,7 +26,15 @@ function openSettings() {
   modal(`<div class="big">⚙️</div><h2>Cài đặt</h2>
     <h3>Bé đang học lớp mấy?</h3><div class="seg center" id="setGrades">${[1, 2, 3, 4, 5].map(g => `<button data-g="${g}" class="${g === me.grade ? 'on' : ''}">Lớp ${g}</button>`).join('')}</div>
     <p><small>Phần học chỉ hiện từ lớp này trở lên.</small></p>
+    ${isAdmin() ? `<div class="adminbox"><h3>🛠️ Chủ game</h3>
+      <p><small>Tài khoản admin vẫn chơi như một bạn bình thường nhưng có <b>xu vô hạn</b> để thử mua đồ, hộp quà, trứng, và <b>không bao giờ hiện trên bảng xếp hạng</b>.</small></p>
+      <button class="btn ${me.admin ? 'gold' : 'ghost'}" id="setAdmin">🛠️ ${esc(me.name)} là tài khoản admin: ${me.admin ? 'ĐANG BẬT' : 'Tắt'}</button></div>` : ''}
     <div class="row center"><button class="btn" id="mSetOk">Xong</button></div>`);
+  if ($('setAdmin')) $('setAdmin').onclick = () => {
+    if (me.admin) { me.admin = false; me.coins = me.coinsSaved || 0; delete me.coinsSaved; toast('Đã thôi tài khoản admin, trả lại số xu cũ. Bé có thể bật hiện tên trong Bảng xếp hạng.'); }
+    else { me.coinsSaved = me.coins; me.admin = true; toast('🛠️ Đã đặt làm tài khoản admin: xu vô hạn, ẩn khỏi bảng xếp hạng.'); }
+    save(); LB.sync(true); renderHeader(); renderHome(); sClick(); openSettings();
+  };
   $('setGrades').querySelectorAll('button').forEach(b => b.onclick = () => {
     me.grade = +b.dataset.g; if (me.playGrade < me.grade) me.playGrade = me.grade;
     save(); if (typeof LB !== 'undefined') LB.sync(true); sClick(); renderHome(); openSettings();

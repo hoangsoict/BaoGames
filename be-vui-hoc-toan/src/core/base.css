@@ -5,6 +5,9 @@ body{font-family:'Baloo 2',system-ui,sans-serif;color:var(--ink);background:line
 button{font-family:inherit;color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:14px 14px 48px;position:relative;z-index:1}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hdr-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lbpill{display:none;font-size:16px}
+body.authed .lbpill{display:flex}
 .logo{all:unset;cursor:pointer;font-size:26px;font-weight:800}
 .logo span{color:var(--primary)}
 .hdr-right{display:none;gap:8px;align-items:center;flex-wrap:wrap}
@@ -44,3 +47,5 @@ p{font-size:18px;margin:6px 0}
 body.booting #boot{display:block}
 body.booting .screen{display:none!important}
 .btn.red{background:#e63946;box-shadow:0 6px 0 #a4161a}
+@media (max-width:560px){.lbpill span{display:none}.hdr-left{gap:8px}}
+[hidden]{display:none!important}

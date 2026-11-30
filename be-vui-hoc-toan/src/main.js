@@ -9,12 +9,15 @@ $('soundBtn').onclick = () => { soundOn = !soundOn; try { localStorage.setItem('
 $('logoutBtn').onclick = logout;
 $('homeBtn').onclick = () => { renderHome(); show('home'); };
 $('btnWard').onclick = openWardrobe; $('btnSet').onclick = openSettings; $('btnLB').onclick = openLB;
-document.querySelectorAll('[data-install]').forEach(b => b.onclick = showInstall); $('btnShop').onclick = openShop; $('btnPets').onclick = openPets; $('btnAdv').onclick = openAdventure;
+document.querySelectorAll('[data-install]').forEach(b => b.onclick = showInstall); $('btnPets').onclick = openPets; $('btnAdv').onclick = openAdventure;
 $('bBack').onclick = () => { if (!bt || bt.B.over || confirm('Bỏ chạy khỏi trận này? Xu và kinh nghiệm đã kiếm vẫn được giữ.')) openAdventure(); };
 $('bSkill').onclick = useSkill; $('btnCol').onclick = openCollection;
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { renderHome(); show('home'); });
 $('gameBack').onclick = () => { renderHome(); show('home'); };
 $('coinPill').onclick = () => me && openShop();
+$('adminPill').onclick = () => me && openSettings();
+// Gõ thêm #admin vào địa chỉ khi trang đang mở: hỏi PIN ngay (bản Vercel / serve.js). Bản claude.ai: chủ artifact tự có quyền.
+addEventListener('hashchange', () => { if (location.hash === '#admin' && Store.mode === 'server') LB.askPin(); });
 document.addEventListener('keydown', e => {
   if (!$('game').classList.contains('active') || $('overlay').classList.contains('show')) return;
   const n = +e.key, btns = [...$('choices').children];

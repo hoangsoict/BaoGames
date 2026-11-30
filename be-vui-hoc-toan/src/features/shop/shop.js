@@ -40,7 +40,7 @@ function openBox(acc, box) {
 /* ---------- Hộp quà ---------- */
 function openShop() { renderShop(); show('shop'); }
 function renderShop() {
-  $('shopCoins').textContent = me.coins; renderEggs();
+  $('shopCoins').textContent = coinText(me); renderEggs();
   $('boxes').innerHTML = BOXES.map(b => {
     const can = me.coins >= b.cost; const odds = Object.entries(b.odds).filter(([, v]) => v > 0).map(([k, v]) => `<span style="color:${RAR[k].col}">${RAR[k].n} ${Math.round(v * 100)}%</span>`).join(' · ');
     return `<div class="boxcard" style="--bc:${b.color}"><div class="boxic">${b.icon}</div><h3>${b.name}</h3><p><b>${b.rolls} món quà</b> · ${Math.round(b.frag * 100)}% có mảnh ghép bộ</p><p class="odds">${odds}</p>
