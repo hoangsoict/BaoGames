@@ -112,3 +112,5 @@
 @media (prefers-reduced-motion:reduce){.advic{animation:none}}
 .adminbox{margin:12px 0;padding:10px 14px;border:3px dashed #f4a100;border-radius:18px;background:#fffaf0;text-align:center}
 .adminbox h3{margin:0}
+.lockbar{margin:6px 0;padding:8px 12px;border-radius:14px;background:#fff0f0;border:3px dashed #ef476f;color:#b3173f;font-weight:800}
+.islocked .mode,.islocked #btnAdv,.islocked #btnWard,.islocked #btnPets{opacity:.45}

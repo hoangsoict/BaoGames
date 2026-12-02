@@ -20,6 +20,10 @@ const normKey = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').re
 const hashPw = (salt, pw) => crypto.createHash('sha256').update(salt + '|' + pw).digest('hex');
 const newSalt = () => crypto.randomBytes(12).toString('hex');
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
+// Tài khoản admin: tên đăng nhập "admin", mật khẩu luôn là ADMIN_PIN (đổi biến môi trường là đổi mật khẩu).
+// Chưa đặt ADMIN_PIN thì không ai đăng nhập được bằng tên này.
+const ADMIN_KEY = 'admin';
+const adminPw = pw => { const pin = process.env.ADMIN_PIN; return !!pin && same(String(pw || ''), pin); };
 
 // Phiên đăng nhập: chuỗi ký HMAC, giữ 180 ngày để bé không phải đăng nhập lại liên tục.
 const secret = () => process.env.SESSION_SECRET || process.env.SUPABASE_SECRET_KEY || '';
@@ -34,13 +38,23 @@ function readToken(req) {
   try { const o = JSON.parse(Buffer.from(p, 'base64url').toString()); return o.e > Date.now() ? o.k : null; } catch (e) { return null; }
 }
 
-// Dữ liệu tài khoản gửi lên: bỏ salt/hash (server tự giữ), giới hạn kích thước.
+// Dữ liệu tài khoản gửi lên: bỏ salt/hash/locked (server tự giữ), giới hạn kích thước.
 function cleanData(acc) {
   if (!acc || typeof acc !== 'object' || Array.isArray(acc)) return null;
-  const d = Object.assign({}, acc); delete d.salt; delete d.hash;
+  const d = Object.assign({}, acc); delete d.salt; delete d.hash; delete d.locked;
   return JSON.stringify(d).length > 200000 ? null : d;
 }
-const toAcc = row => Object.assign({}, row.data, { key: row.key, name: row.name, salt: row.salt, hash: row.hash });
+const toAcc = row => Object.assign({}, row.data, { key: row.key, name: row.name, salt: row.salt, hash: row.hash, locked: !!row.locked });
+
+// Xu chủ game tặng (cột bonus_coins) được cộng vào dữ liệu tài khoản khi bé đăng nhập hoặc lưu tiến độ.
+const applyBonus = (data, n) => { const d = Object.assign({}, data), s = Object.assign({}, d.stats); d.coins = (+d.coins || 0) + n; s.earned = (+s.earned || 0) + n; d.stats = s; return d; };
+async function claimBonus(row) { // trả { row, bonus }; row đã gồm xu tặng và bonus_coins = 0
+  const n = Math.max(0, Math.floor(+row.bonus_coins || 0)); if (!n) return { row, bonus: 0 };
+  const data = applyBonus(row.data, n);
+  const { data: ok, error } = await db().from(TABLE).update({ data, bonus_coins: 0 }).eq('key', row.key).eq('bonus_coins', row.bonus_coins).select('key');
+  if (error) throw error;
+  return ok && ok.length ? { row: Object.assign({}, row, { data, bonus_coins: 0 }), bonus: n } : { row, bonus: 0 }; // request khác đã nhận rồi
+}
 
 function body(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -54,4 +68,4 @@ const api = (methods, fn) => async (req, res) => {
   catch (e) { console.error(e); res.status(500).json({ error: 'server' }); }
 };
 
-module.exports = { TABLE, db, normKey, hashPw, newSalt, same, signToken, readToken, cleanData, toAcc, api };
+module.exports = { TABLE, ADMIN_KEY, adminPw, applyBonus, claimBonus, db, normKey, hashPw, newSalt, same, signToken, readToken, cleanData, toAcc, api };

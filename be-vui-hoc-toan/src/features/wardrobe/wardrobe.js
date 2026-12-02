@@ -24,7 +24,7 @@ function renderStatPanel() {
   }).join('');
   $('wStats').innerHTML = `<h3>💪 Chỉ số</h3><div class="stgrid">${rows}</div>${sets || '<p class="muted small">Mặc từ 2 mảnh cùng bộ để nhận thưởng bộ.</p>'}`;
 }
-function openWardrobe() { renderWardrobe(); show('wardrobe'); }
+function openWardrobe() { if (lockedGuard()) return; renderWardrobe(); show('wardrobe'); }
 function tile(id) {
   const it = IT[id], owned = me.items.includes(id), on = me.outfit[it.cat] === id;
   const mode = FACE_CATS.includes(it.cat) ? 'face' : 'full';

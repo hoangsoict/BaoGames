@@ -4,7 +4,7 @@ let bt = null;
 const topicOf = (g, k) => GRADES[g].topics.find(t => t[0] === k);
 const monName = (k, tier, g) => `${MON_TIERS[tier].name} ${topicOf(g, k)[2]}`;
 const monColor = (g, k) => MON_COLORS[GRADES[g].topics.findIndex(t => t[0] === k) % MON_COLORS.length];
-function openAdventure() { $('battle').classList.remove('fighting'); renderAdventure(); show('battle'); }
+function openAdventure() { if (lockedGuard()) return; $('battle').classList.remove('fighting'); renderAdventure(); show('battle'); }
 function renderAdventure() {
   const g = me.playGrade, st = calcStats(me), bosses = Object.values(me.adv).filter(n => n >= 4).length;
   $('advStats').innerHTML = STAT_KEYS.map(k => `<span>${STAT_INFO[k][0]} ${st[k]}${STAT_INFO[k][2] || ''}</span>`).join('') + `<span>👑 Trùm đã hạ: ${bosses}</span>`;

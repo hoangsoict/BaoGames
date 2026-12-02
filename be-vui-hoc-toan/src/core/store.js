@@ -39,6 +39,10 @@ const Store = {
     const r = await Cloud.save(acc);
     if (r.status === 0 || r.status >= 500) throw { code: 'unavailable' };
     if (r.status === 401) throw { code: 'revoked' }; // vé hết hạn: phải đăng nhập lại
+    if (r.status === 404) throw { code: 'deleted' }; // chủ game đã xóa tài khoản
+    if (r.status === 423) throw { code: 'locked' }; // chủ game đã khóa tài khoản
+    if (r.status === 409) throw { code: 'unavailable' }; // máy chủ đang bận, thử lại
+    if (r.data.bonus && me && me.key === acc.key) giveBonus(r.data.bonus);
     if (r.data.newer && !(me && me.key === acc.key)) this.cache[acc.key] = r.data.newer;
   },
   async push(acc) {
@@ -56,6 +60,14 @@ const Store = {
       if (code === 'unavailable') {
         if (!this.warned) { this.warned = true; toast('📶 Mất kết nối. Đừng đóng game, tiến độ sẽ được lưu khi có mạng lại.'); }
         setTimeout(() => this.push(this.cache[k] || acc), (this.mode === 'server' ? 5000 : 1500) + Math.random() * 1500);
+      }
+      else if (code === 'locked' && this.mode === 'server') {
+        this.dirty.delete(k); delete this.pending[k];
+        if (me && me.key === k) { me.locked = true; toast('🔒 Tài khoản của bé vừa bị khóa. Bé vẫn xem được thông tin nhưng chưa chơi được.'); renderHome(); show('home'); }
+      }
+      else if (code === 'deleted' && this.mode === 'server') {
+        this.dirty.delete(k); delete this.pending[k]; Cloud.forget(k); delete this.cache[k]; toast('Tài khoản này đã bị chủ game xóa.');
+        if (me && me.key === k) logout(); else renderAuth();
       }
       else if (code === 'revoked' && this.mode === 'server') { Cloud.forget(k); toast('Phiên đăng nhập đã hết hạn. Bé đăng nhập lại để lưu tiến độ nhé.'); if (me && me.key === k) logout(); }
       else if (['invalid_argument', 'revoked', 'not_granted', 'capability_disabled'].includes(code)) { this.canWrite = false; toast('⚠️ Không lưu được tiến độ: bạn chưa có quyền ghi vào kho dữ liệu.'); }

@@ -34,6 +34,7 @@ function renderCollection() {
       ${have.length ? `<button class="btn" data-wearset="${s.id}">✨ ${done ? 'Mặc cả bộ' : 'Mặc các mảnh đã có'}</button>` : ''}${done ? '' : `<p class="muted">Mở hộp quà để tìm các mảnh còn thiếu. Đủ ${s.items.length} mảnh nhận thêm ${SET_BONUS} 🪙.</p>`}</div></div>`;
   }).join('');
   $('sets').querySelectorAll('[data-wearset]').forEach(b => b.onclick = () => {
+    if (lockedGuard()) return;
     const s = SET_BY_ID[b.dataset.wearset], have = me.frags[s.id] || [];
     s.items.forEach(([id]) => { if (have.includes(id)) me.outfit[IT[id].cat] = id; });
     if (s.items.some(([id]) => have.includes(id) && ['top', 'bottom'].includes(IT[id].cat))) delete me.outfit.dress;

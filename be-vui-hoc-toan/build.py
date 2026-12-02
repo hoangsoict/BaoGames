@@ -7,7 +7,7 @@ Thêm file mới → thêm tên vào danh sách tương ứng.
 import pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
-FEATURES = ['auth', 'home', 'game', 'wardrobe', 'shop', 'leaderboard', 'collection', 'pets', 'battle', 'install']  # thứ tự màn hình
+FEATURES = ['auth', 'home', 'game', 'wardrobe', 'shop', 'leaderboard', 'admin', 'collection', 'pets', 'battle', 'install']  # thứ tự màn hình
 
 JS = [
     'core/util.js', 'core/svg.js',

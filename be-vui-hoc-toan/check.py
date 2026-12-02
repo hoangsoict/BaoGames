@@ -3,7 +3,7 @@ Chỉ in kết quả tóm tắt; khi lỗi mới in chi tiết. Chạy: python c
 """
 import subprocess, sys, pathlib, importlib.util
 ROOT = pathlib.Path(__file__).resolve().parent
-steps = [('build', [sys.executable, 'build.py']), ('câu hỏi', ['node', 'tests/test_questions.js']), ('chỉ số', ['node', 'tests/test_stats.js']), ('trận đánh', ['node', 'tests/test_battle.js']), ('bản build', ['node', 'tools/check_bundle.js'])]
+steps = [('build', [sys.executable, 'build.py']), ('câu hỏi', ['node', 'tests/test_questions.js']), ('chỉ số', ['node', 'tests/test_stats.js']), ('trận đánh', ['node', 'tests/test_battle.js']), ('API admin', ['node', 'tests/test_admin_api.js']), ('bản build', ['node', 'tools/check_bundle.js'])]
 if '--fast' not in sys.argv and importlib.util.find_spec('playwright'):
     steps += [('trò chơi', [sys.executable, 'tests/e2e_game.py']), ('bảng xếp hạng', [sys.executable, 'tests/e2e_leaderboard.py'])]
 elif '--fast' not in sys.argv:

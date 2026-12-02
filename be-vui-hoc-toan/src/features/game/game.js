@@ -3,6 +3,7 @@ const ENCOURAGE = ['Gần đúng rồi, thử lại nhé! 💪', 'Không sao, b�
 
 /* ---------- Trò chơi ---------- */
 function startGame(topic) {
+  if (lockedGuard()) return;
   game = { topic, i: 0, correct: 0, streak: 0, earned: 0, tries: 0, cur: null, locked: false };
   show('game'); nextQ();
 }

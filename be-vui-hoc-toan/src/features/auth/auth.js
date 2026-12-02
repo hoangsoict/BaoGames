@@ -37,6 +37,7 @@ async function doRegister(e) {
   if (Store.mode === 'server') {
     const r = await Cloud.register(name, pw, acc);
     if (r.status === 409) return msg('Tên này đã có bạn khác dùng rồi. Bé chọn tên khác nha!');
+    if (r.status === 403) return msg('Tên này dành cho chủ game. Bé chọn tên khác nha!');
     if (!r.ok) return msg('Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại nhé.');
     acc = ensureStats(r.data.acc);
   }
@@ -70,17 +71,20 @@ async function serverLogin(name, pw) {
   if (r.status === 404) return null;
   if (!r.ok) return 'offline';
   const a = ensureStats(r.data.acc); Store.cache[a.key] = a;
+  if (r.data.bonus) setTimeout(() => { sGood(); confetti(60); toast(`🎁 Chủ game tặng bé +${r.data.bonus} 🪙`); }, 900);
   return a;
 }
 function dailyGift() {
   const acc = me; if (!acc) return;
+  if (acc.locked) return;
   if (acc.lastDaily !== todayStr()) { acc.lastDaily = todayStr(); addCoins(DAILY); save(); renderHeader(); setTimeout(() => { sGood(); confetti(60); toast(`🌞 Quà chào ngày mới: +${DAILY} 🪙`); }, 400); }
 }
 function login(acc) {
   me = ensureStats(acc); $('lgPw').value = ''; $('rgPw').value = ''; $('rgPw2').value = '';
   setCur(acc.key);
   renderHeader(); renderHome(); show('home');
-  if (!me.pets.active) setTimeout(petStarter, 500);
+  if (!me.pets.active && !me.locked) setTimeout(petStarter, 500);
+  if (me.locked) setTimeout(() => toast('🔒 Tài khoản của bé đang bị khóa: bé xem được thông tin nhưng chưa chơi được.'), 400);
 }
 function logout() { me = null; setCur(null); renderAuth(); authTab('login'); show('auth'); }
 /* Bé đang đăng nhập (chỉ là tên tài khoản, không phải tiến độ): giữ trong localStorage để tải lại trang,

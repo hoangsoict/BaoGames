@@ -1,0 +1,8 @@
+/* ADMIN */
+.admlist{display:grid;gap:8px;margin-top:12px}
+.admrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#f6f9fc;border-radius:16px;padding:8px 12px}
+.admrow.lock{background:#fff0f0;box-shadow:0 0 0 2px #ef476f}
+.admrow .who{display:grid;gap:2px;min-width:160px}
+.admrow .who small{color:#6b7280;font-weight:700}
+.admrow .acts{display:flex;flex-wrap:wrap;gap:6px}
+#admQ{flex:1;min-width:160px}

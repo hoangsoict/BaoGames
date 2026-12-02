@@ -10,8 +10,14 @@ function ensureStats(a) {
   a.items = a.items || []; a.frags = a.frags || {}; a.sets = a.sets || []; a.fxSeen = a.fxSeen || [];
   a.pets = a.pets || {}; a.pets.owned = a.pets.owned || {}; a.pets.candy = a.pets.candy || 0; if (!a.pets.owned[a.pets.active]) a.pets.active = null;
   a.adv = a.adv || {};
-  if (a.admin) { a.coins = INF_COINS; a.lbShow = false; } // tài khoản admin: xu vô hạn, luôn ẩn khỏi bảng xếp hạng
   for (const sid in a.frags) (a.frags[sid] || []).forEach(id => { if (IT[id] && !a.items.includes(id)) a.items.push(id); });
+  if (a.admin != null) { if (a.admin) a.coins = a.coinsSaved || 0; delete a.admin; delete a.coinsSaved; } // cờ admin kiểu cũ (bật trong Cài đặt): trả lại xu thật
+  if (isAdminAcc(a)) { // tài khoản admin: xu vô hạn, ẩn khỏi bảng xếp hạng, mở khóa mọi món đồ, bộ sưu tập và thú cưng
+    a.coins = INF_COINS; a.lbShow = false;
+    const have = new Set(a.items); for (const id in IT) if (!have.has(id)) a.items.push(id);
+    for (const s of SETS) { a.frags[s.id] = s.items.map(i => i[0]); if (!a.sets.includes(s.id)) a.sets.push(s.id); }
+    for (const p of PETS) if (!a.pets.owned[p.id]) a.pets.owned[p.id] = { exp: 0 };
+  }
   a.grade = Math.min(5, Math.max(1, +a.grade || 1));
   if (!(a.playGrade >= a.grade && a.playGrade <= 5)) a.playGrade = a.grade; // lớp đang luyện, không thấp hơn lớp của tài khoản
   return a;
@@ -21,10 +27,21 @@ function addCoins(n) { ensureStats(me); me.coins += n; me.stats.earned += n; me.
 /* ---------- Trạng thái ---------- */
 let me = null; // tài khoản đang đăng nhập
 let game = null;
-const save = () => { if (me) { if (me.admin) { me.coins = INF_COINS; me.lbShow = false; } Store.save(me); } };
-const coinText = a => a.admin ? '∞' : a.coins;
-// Chủ game: nhập PIN qua #admin (Vercel/serve.js), là chủ artifact (claude.ai), hoặc đang dùng tài khoản admin
-const isAdmin = () => !!(me && me.admin) || (typeof LB !== 'undefined' && LB.isOwner);
+const save = () => { if (me && !me.locked) { if (isAdminAcc(me)) { me.coins = INF_COINS; me.lbShow = false; } Store.save(me); } };
+// Tài khoản bị chủ game khóa: vẫn đăng nhập và xem được, nhưng không chơi, mua, đổi đồ (máy chủ cũng từ chối lưu)
+function lockedGuard() {
+  if (!me || !me.locked) return false;
+  toast('🔒 Tài khoản của bé đang bị khóa nên chưa chơi được. Bé nhờ người lớn hỏi chủ game nhé.'); sBad(); return true;
+}
+function giveBonus(n) { // chủ game vừa tặng xu
+  ensureStats(me); me.coins += n; me.stats.earned += n; renderHeader(); sGood(); confetti(60); toast(`🎁 Chủ game tặng bé +${n} 🪙`); save();
+}
+const coinText = a => isAdminAcc(a) ? '∞' : a.coins;
+// Chủ game = đang đăng nhập tài khoản tên "admin".
+// Bản Vercel: máy chủ chỉ cho đăng nhập tên này bằng ADMIN_PIN. Bản claude.ai: ai cũng tạo được tên "admin" trong kho riêng, nên phải là chủ artifact.
+const ADMIN_KEY = 'admin';
+const isAdminAcc = a => !!a && a.key === ADMIN_KEY && (Store.mode === 'server' || (typeof LB !== 'undefined' && LB.isOwner));
+const isAdmin = () => isAdminAcc(me);
 const lvlOf = a => levelInfo(a.stats.correct).lv;
 
 function show(id) {

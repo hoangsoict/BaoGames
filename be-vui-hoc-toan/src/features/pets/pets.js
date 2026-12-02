@@ -23,7 +23,7 @@ function hatchEgg(acc, egg) {
 }
 
 /* ---------- Màn chuồng thú ---------- */
-function openPets() { if (!me.pets.active) return petStarter(); renderPets(); show('pets'); }
+function openPets() { if (lockedGuard()) return; if (!me.pets.active) return petStarter(); renderPets(); show('pets'); }
 function petInfoHTML(id) {
   const p = PET_BY_ID[id], own = me.pets.owned[id], L = levelInfo(own.exp), form = petForm(L.lv);
   return `<div class="petbig" title="Bấm vào bạn ấy nè!" onclick="petTap(event)">${petSVG(id, L.lv, { anim: 1 })}</div><h2 style="color:${RAR[p.r].col}">${esc(p.name)}</h2>

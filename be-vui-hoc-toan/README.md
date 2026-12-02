@@ -47,7 +47,7 @@ Muốn thử với dữ liệu giả thì dùng `local-test.html`.
 ## Deploy lên Vercel + Supabase
 Cấu trúc giống repo `nhakhoathanhbinh`: trang tĩnh + API serverless, khóa Supabase chỉ nằm trên server.
 ```
-api/            Hàm Vercel: ping, register, login, account (lưu), leaderboard, admin (gỡ tên)
+api/            Hàm Vercel: ping, register, login, account (lưu), leaderboard, admin (tài khoản admin gỡ tên)
 supabase/schema.sql   Tạo bảng bvht_accounts (chạy 1 lần)
 vercel.json     Build: python3 build.py → dist/
 .env.example    Các biến môi trường cần đặt
@@ -59,5 +59,13 @@ vercel.json     Build: python3 build.py → dist/
 4. **Environment Variables:** `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `ADMIN_PIN` (tuỳ chọn `SESSION_SECRET`) → Deploy.
 5. Mở `https://<tên>.vercel.app/api/ping` phải thấy `{"ok":true}`.
 
-Chủ game gỡ tên khỏi bảng xếp hạng: mở game với đuôi `#admin`, nhập `ADMIN_PIN`, bấm ✖ cạnh tên.
+**Tài khoản chủ game:** tạo (lần đầu) rồi đăng nhập bằng tên `admin`, mật khẩu là `ADMIN_PIN`. Tài khoản này có xu vô hạn, không lên bảng xếp hạng, và có nút ✖ để gỡ tên một bạn khỏi bảng. Đổi `ADMIN_PIN` trên Vercel là đổi mật khẩu; chưa đặt thì không ai đăng nhập được tên này.
+Tài khoản `admin` còn được **mở khóa sẵn mọi món đồ, bộ sưu tập và thú cưng**.
+Trong màn hình 🛠️ **Quản lý tài khoản** (bản Vercel) admin có thể, với từng bạn:
+- 🔒 **Khóa / mở khóa**: bé vẫn đăng nhập và xem thông tin được nhưng không chơi, không mua, không đổi đồ; máy chủ cũng từ chối lưu tiến độ (HTTP 423).
+- 🪙 **Tặng xu**: cộng vào xu và "xu kiếm được" ngay khi bé đăng nhập hoặc lưu lần kế tiếp (không tính vào bảng "Tuần này").
+- 🗑️ **Xóa**: xóa hẳn tài khoản (phải gõ lại tên để xác nhận). Tài khoản `admin` không bị khóa, xóa hay tặng xu được.
+Bản artifact claude.ai: tài khoản tên `admin` chỉ có quyền chủ game khi người đăng nhập claude.ai là chủ artifact; ba chức năng quản lý trên chỉ có ở bản Vercel.
+
+**Đã deploy từ trước thì phải chạy lại `supabase/schema.sql`** trong SQL Editor (an toàn, chạy nhiều lần được) để thêm hai cột `locked` và `bonus_coins`. Chưa thêm cột thì việc lưu tiến độ vẫn chạy nhưng khóa và tặng xu sẽ báo lỗi.
 Tài khoản trên artifact claude.ai không tự chuyển sang bản Vercel (hai nơi lưu khác nhau); các bé tạo tài khoản mới trên bản Vercel.

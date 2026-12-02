@@ -25,11 +25,13 @@ Game toán lớp 1–5 viết bằng HTML/CSS/JS thuần (không framework). To�
 | Thưởng bộ 2/3/4/5 món | `content/setbonus.js` | `st` = cộng chỉ số, `fx` = hiệu ứng trong trận; mảnh bộ mặc được ngay khi có |
 | Mẫu vẽ mới (kiểu áo, mũ…) | `src/avatar/<phần>.js` | head.js: tóc, mũ, kính, tai, mặt · clothes.js: áo, quần, váy, giày · accessories.js: cổ, tay, lưng · body.js: nền, đuôi · render.js: thứ tự lớp vẽ |
 | Quy tắc mặc đồ, sổ đồ `IT` | `src/avatar/catalog.js` | |
-| Một màn hình | `src/features/<tên>/` gồm `.js` (logic), `.css`, `.html` (khung) | auth, home, game, wardrobe, shop, leaderboard, collection, pets, battle, install |
+| Một màn hình | `src/features/<tên>/` gồm `.js` (logic), `.css`, `.html` (khung) | auth, home, game, wardrobe, shop, leaderboard, admin, collection, pets, battle, install |
 | Gắn nút / khởi động | `src/main.js` | |
 | Lưu dữ liệu, tài khoản | `src/core/store.js` | **chỉ** lưu vào kho dữ liệu: `claude.use('db')` tại `data/users/<uid>/acc_<key>` hoặc Supabase qua `api/`. Không lưu tiến độ trong `localStorage`; không kết nối được thì `Store.mode = 'off'` và không cho vào chơi |
 | Bản Vercel: gọi API | `src/core/cloud.js` (trình duyệt), `api/*.js` (server), `supabase/schema.sql` | chỉ dùng khi không có `window.claude`; `Store.mode === 'server'` |
 | Thống kê, xu, `me`, `show()` | `src/core/state.js` | thêm trường mới cho tài khoản → đặt mặc định trong `ensureStats` |
+| Quyền chủ game | `isAdminAcc`/`isAdmin` trong `core/state.js`; server: `ADMIN_KEY`, `adminPw` trong `api/_lib.js` | chủ game = đăng nhập tên `admin`; Vercel: mật khẩu là `ADMIN_PIN`; claude.ai: phải là chủ artifact. Xu vô hạn, mở khóa mọi đồ/bộ/thú (trong `ensureStats`), không lên bảng xếp hạng |
+| Quản lý tài khoản (khóa, xóa, tặng xu) | `features/admin/`, `api/admin.js`, cột `locked`/`bonus_coins` (`supabase/schema.sql`) | khóa kiểm ở `api/account.js` (423) + `lockedGuard()` ở client; tặng xu qua `claimBonus` (`api/_lib.js`); test: `tests/test_admin_api.js`. Cột mới → chạy lại schema.sql |
 | Âm thanh, pháo giấy, toast, modal | `src/core/fx.js` | |
 | Màu, font, layout chung | `src/core/base.css` | |
 

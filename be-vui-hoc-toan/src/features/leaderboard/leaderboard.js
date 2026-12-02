@@ -7,7 +7,7 @@ const LB = {
   db: null, uid: null, rows: [], unsub: null, state: 'off', canWrite: true, isOwner: false, timer: null, writing: false, again: false,
   start(db, uid, user) {
     if (this.unsub) return; this.db = db; this.uid = uid; this.state = 'loading';
-    if (user) user.isOwner().then(v => { this.isOwner = !!v; if (me) renderHeader(); });
+    if (user) user.isOwner().then(v => { this.isOwner = !!v; if (me) { ensureStats(me); renderHeader(); refreshLB(); } });
     const t = setTimeout(() => { if (this.state === 'loading') { this.state = 'slow'; refreshLB(); } }, 10000);
     this.unsub = db.collection('leaderboard').onSnapshot(snap => {
       clearTimeout(t); this.state = 'ok'; this.rows = this.flatten(snap); refreshLB();
@@ -18,7 +18,6 @@ const LB = {
   serverRows: [],
   startServer() {
     this.db = 'server'; this.uid = 'local'; this.state = 'loading';
-    if (location.hash === '#admin') this.askPin(); else if (Cloud.pin) this.isOwner = true;
     this.poll(); setInterval(() => this.poll(), 30000);
   },
   async poll() {
@@ -30,18 +29,8 @@ const LB = {
   mergeServer() { // bản trên máy luôn mới nhất cho các bé trong nhà
     const local = Store.list().filter(a => Cloud.tokens[a.key]).map(a => ensureStats(a)), keys = new Set(local.map(a => a.key));
     const rows = this.serverRows.filter(p => p && !keys.has(p.key)).map(p => this.row('remote', p.key, p));
-    for (const a of local) if (a.lbShow && !a.admin) rows.push(this.row('local', a.key, { name: a.name, grade: a.grade, correct: a.stats.correct, earned: a.stats.earned, sets: a.sets.length, items: a.items.length, week: a.stats.week, weekCorrect: a.stats.weekCorrect, weekEarned: a.stats.weekEarned, outfit: a.outfit }));
+    for (const a of local) if (a.lbShow && a.key !== ADMIN_KEY) rows.push(this.row('local', a.key, { name: a.name, grade: a.grade, correct: a.stats.correct, earned: a.stats.earned, sets: a.sets.length, items: a.items.length, week: a.stats.week, weekCorrect: a.stats.weekCorrect, weekEarned: a.stats.weekEarned, outfit: a.outfit }));
     this.rows = rows;
-  },
-  async askPin() {
-    const pin = prompt('Mã PIN chủ game:'); if (!pin) return;
-    Cloud.pin = pin; const r = await Cloud.admin({ action: 'check' });
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { } // bỏ #admin để tải lại không hỏi nữa
-    if (r.ok) {
-      this.isOwner = true; try { sessionStorage.setItem('bvht_pin', pin); } catch (e) { }
-      toast('🛠️ Đã bật quyền chủ game.'); refreshLB();
-      if (me) { renderHeader(); openSettings(); }
-    } else { Cloud.pin = null; toast(r.status === 403 ? 'Mã PIN chưa đúng.' : 'Chưa kiểm tra được PIN, thử lại sau nhé.'); }
   },
   row(owner, k, p) {
     return { owner, key: String(k), name: String(p.name || '').slice(0, 16) || 'Bạn nhỏ', grade: Math.min(5, Math.max(1, Math.round(+p.grade) || 1)),
@@ -69,7 +58,7 @@ const LB = {
     this.writing = true;
     const players = {};
     for (const a of Store.list()) {
-      ensureStats(a); if (!a.lbShow || a.admin) continue;
+      ensureStats(a); if (!a.lbShow || isAdminAcc(a)) continue;
       players[a.key] = { name: a.name, grade: a.grade, correct: a.stats.correct, earned: a.stats.earned, sets: a.sets.length, items: a.items.length, week: a.stats.week, weekCorrect: a.stats.weekCorrect, weekEarned: a.stats.weekEarned, outfit: a.outfit };
     }
     try { await this.db.doc('leaderboard/' + this.uid).set({ players }); }
@@ -121,7 +110,7 @@ function renderLB() {
   else if (!LB.canWrite) note = '👀 Bạn đang chỉ có quyền xem nên thành tích của bé chưa được ghi lên bảng. Hãy nhờ người chia sẻ game cấp quyền cao hơn.';
   $('lbNote').textContent = note; $('lbNote').hidden = !note;
   // công tắc hiện tên
-  $('lbMe').innerHTML = me && me.admin ? `<p class="muted">🛠️ <b>${esc(me.name)}</b> là tài khoản admin nên không hiện trên bảng xếp hạng.</p>` : me ? `<label class="switch"><input type="checkbox" id="lbShow" ${me.lbShow ? 'checked' : ''}><span>Hiện <b>${esc(me.name)}</b> trên bảng xếp hạng</span></label>` : '';
+  $('lbMe').innerHTML = isAdmin() ? `<p class="muted">🛠️ <b>${esc(me.name)}</b> là tài khoản admin nên không hiện trên bảng xếp hạng.</p>` : me ? `<label class="switch"><input type="checkbox" id="lbShow" ${me.lbShow ? 'checked' : ''}><span>Hiện <b>${esc(me.name)}</b> trên bảng xếp hạng</span></label>` : '';
   if ($('lbShow')) $('lbShow').onchange = e => { me.lbShow = e.target.checked; save(); LB.sync(true); toast(me.lbShow ? 'Đã hiện tên trên bảng xếp hạng.' : 'Đã ẩn tên khỏi bảng xếp hạng.'); };
   const list = LB.sorted(lbTab, lbGrade), unit = LBTABS.find(t => t[0] === lbTab)[3];
   const val = x => lbTab === 'collect' ? `${x.r.sets} bộ · ${x.r.items} món` : `${x.v} ${unit}`;
@@ -132,9 +121,9 @@ function renderLB() {
   $('podium').innerHTML = order.map(i => { const x = top[i]; return `<div class="pod p${i + 1} ${mine(x) ? 'me' : ''}"><div class="pav">${avatarSVG(x.r.outfit)}</div><div class="medal">${medal[i]}</div><b class="nm"></b><small>Lớp ${x.r.grade} · ${esc(val(x))}</small><div class="step">${i + 1}</div></div>`; }).join('');
   $('podium').querySelectorAll('.nm').forEach((el, j) => { el.textContent = top[order[j]].r.name; });
   const rest = list.slice(3, 100);
-  $('lbList').innerHTML = rest.map((x, i) => `<div class="lbrow ${mine(x) ? 'me' : ''}"><span class="rk">${i + 4}</span><span class="face">${avatarSVG(x.r.outfit, 'face')}</span><span class="nm"></span><small>Lớp ${x.r.grade}</small><b>${esc(val(x))}</b>${LB.isOwner && !mine(x) ? `<button class="rm" data-o="${esc(x.r.owner)}" data-k="${esc(x.r.key)}" title="Gỡ khỏi bảng">✖</button>` : ''}</div>`).join('');
+  $('lbList').innerHTML = rest.map((x, i) => `<div class="lbrow ${mine(x) ? 'me' : ''}"><span class="rk">${i + 4}</span><span class="face">${avatarSVG(x.r.outfit, 'face')}</span><span class="nm"></span><small>Lớp ${x.r.grade}</small><b>${esc(val(x))}</b>${isAdmin() && !mine(x) ? `<button class="rm" data-o="${esc(x.r.owner)}" data-k="${esc(x.r.key)}" title="Gỡ khỏi bảng">✖</button>` : ''}</div>`).join('');
   $('lbList').querySelectorAll('.nm').forEach((el, i) => { el.textContent = rest[i].r.name + (mine(rest[i]) ? ' (nhà mình)' : ''); });
-  if (LB.isOwner) $('podium').querySelectorAll('.pod').forEach((el, j) => { const x = top[order[j]]; if (!mine(x)) { const b = document.createElement('button'); b.className = 'rm'; b.textContent = '✖'; b.title = 'Gỡ khỏi bảng'; b.onclick = () => LB.remove(x.r.owner, x.r.key); el.appendChild(b); } });
+  if (isAdmin()) $('podium').querySelectorAll('.pod').forEach((el, j) => { const x = top[order[j]]; if (!mine(x)) { const b = document.createElement('button'); b.className = 'rm'; b.textContent = '✖'; b.title = 'Gỡ khỏi bảng'; b.onclick = () => LB.remove(x.r.owner, x.r.key); el.appendChild(b); } });
   $('lbList').querySelectorAll('.rm').forEach(b => b.onclick = () => LB.remove(b.dataset.o, b.dataset.k));
   $('lbEmpty').hidden = list.length > 0 || !LB.db || LB.state !== 'ok';
   const rk = me ? LB.sorted(lbTab, lbGrade).findIndex(x => mine(x) && x.r.key === me.key) : -1;

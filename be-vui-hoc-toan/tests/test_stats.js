@@ -49,6 +49,13 @@ const st = S('core/state.js'), m = st.match(/a\.items = a\.items[\s\S]*?a\.items
 const acc = { frags: { ice: ['st_ice_hair', 'st_ice_wand'] }, items: ['hr_long'] };
 vm.runInNewContext(src + '\nconst a = acc;\n' + m, Object.assign({ acc }, ctx));
 ok(acc.items.includes('st_ice_hair') && acc.items.includes('st_ice_wand') && acc.items.length === 3 && Array.isArray(acc.fxSeen), 'chuyển mảnh lẻ: ' + acc.items);
+// Tài khoản admin (bản Vercel): xu vô hạn, mở khóa mọi đồ, bộ, thú; tài khoản thường thì không
+const stSrc = src + '\n' + S('content/economy.js') + '\n' + S('core/state.js');
+const run = (key) => { const a = { key, coins: 5, items: [], frags: {}, sets: [] }; vm.runInNewContext(stSrc + '\nensureStats(acc); acc.n = [PETS.length, SETS.length, Object.keys(IT).length];', { acc: a, ok, console, Math, Store: { mode: 'server' } }); return a; };
+const adm = run('admin'), kid = run('bena');
+ok(adm.coins === 999999 && adm.lbShow === false, 'admin: xu vô hạn, ẩn bảng xếp hạng');
+ok(Object.keys(adm.pets.owned).length === adm.n[0] && adm.sets.length === adm.n[1] && adm.items.length === adm.n[2], 'admin mở khóa đủ: ' + [Object.keys(adm.pets.owned).length, adm.sets.length, adm.items.length]);
+ok(kid.coins === 5 && kid.items.length === 0 && kid.sets.length === 0 && !Object.keys(kid.pets.owned).length, 'tài khoản thường không bị mở khóa');
 errs.forEach(e => console.log('✗', e));
 console.log(`chỉ số: ${errs.length} lỗi`);
 process.exit(errs.length ? 1 : 0);

@@ -38,7 +38,7 @@ function openBox(acc, box) {
 }
 
 /* ---------- Hộp quà ---------- */
-function openShop() { renderShop(); show('shop'); }
+function openShop() { if (lockedGuard()) return; renderShop(); show('shop'); }
 function renderShop() {
   $('shopCoins').textContent = coinText(me); renderEggs();
   $('boxes').innerHTML = BOXES.map(b => {
